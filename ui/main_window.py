@@ -85,7 +85,7 @@ class MainWindow(wx.Frame):
             set_frequency_cb=self._tune,
             get_signal_db_cb=lambda: self._audio.signal_db,
             dispatcher=wx.CallAfter,
-            get_squelch_open_cb=lambda: self._audio._sq_open,
+            get_squelch_open_cb=lambda: self._audio._sq_detect,
         )
         self._scenes = SceneStore()
         self._scenes.load()
@@ -107,6 +107,9 @@ class MainWindow(wx.Frame):
             mode=restored_mode,
         )
         self._opstate.channel_index = self._settings.active_channel
+        # Band/channel squelch on/off override (None = use the global
+        # setting).  Session-only: it never changes Settings.squelch_enabled.
+        self._squelch_override = self._context_squelch_override()
 
         # Runtime state
         self._step_idx = STEPS.index(self._settings.step) if self._settings.step in STEPS else 3
@@ -262,6 +265,8 @@ class MainWindow(wx.Frame):
         if not self._settings.squelch_enabled:
             self._sq_slider.Enable(False)
             self._sq_lbl.SetLabel(_("Off"))
+        # (_sync_squelch_ui() re-applies the band/channel override once the
+        # operating state exists.)
 
         self._monitor_active: bool = False
         tb.Realize()
@@ -386,6 +391,7 @@ class MainWindow(wx.Frame):
         self._sq_slider.SetValue(self._settings.squelch_sensitivity)
         self._sq_lbl.SetLabel(str(self._settings.squelch_sensitivity))
         # Reflect the restored band / mode / channel context immediately.
+        self._sync_squelch_ui()
         self._update_context_anchor()
 
     # ==================================================================
@@ -586,6 +592,41 @@ class MainWindow(wx.Frame):
             return
         self._apply_sensitivity(value)
 
+    def _context_squelch_override(self):
+        """Squelch on/off override of the restored band (VFO) or channel (MR)."""
+        st = self._opstate
+        if st.mode is OpMode.MR:
+            ch = st.current_channel()
+            return getattr(ch, "squelch_enabled", None)
+        return getattr(st.scene, "squelch_enabled", None)
+
+    def _effective_squelch(self) -> bool:
+        """Squelch on/off actually in force: band/channel override, else global."""
+        if self._squelch_override is not None:
+            return self._squelch_override
+        return self._settings.squelch_enabled
+
+    def _apply_squelch_override(self, value) -> None:
+        """Apply a band/channel squelch on/off override (None = global)."""
+        self._squelch_override = value
+        self._sync_squelch_ui()
+
+    def _squelch_override_suffix(self) -> str:
+        """Announcement suffix when a band/channel switches squelch off."""
+        if self._squelch_override is False:
+            return ", " + _("squelch off")
+        return ""
+
+    def _sync_squelch_ui(self) -> None:
+        """Push the effective squelch state to audio, toolbar and status."""
+        enabled = self._effective_squelch()
+        if not self._monitor_active:
+            self._audio.squelch_enabled = enabled
+        self._sq_off_btn.SetValue(not enabled)
+        self._sq_slider.Enable(enabled)
+        self._sq_lbl.SetLabel(
+            str(self._settings.squelch_sensitivity) if enabled else _("Off"))
+
     def _load_channel(self, ch: Channel) -> None:
         """Tune to a channel and announce number, label, frequency."""
         self._cursor.reset_offset()
@@ -593,12 +634,13 @@ class MainWindow(wx.Frame):
         self._set_bandwidth(ch.bandwidth)
         self._apply_mode_overrides(ch)
         self._apply_sensitivity_override(ch.squelch_sensitivity)
+        self._apply_squelch_override(ch.squelch_enabled)
         self._tune(ch.frequency)
         self._persist_op_state()
         speech.output(
             _("Channel {n}, {label}, {freq}").format(
                 n=ch.number, label=ch.label, freq=fmt_freq(ch.frequency)
-            )
+            ) + self._squelch_override_suffix()
         )
 
     def _toggle_vfo_mr(self) -> None:
@@ -613,6 +655,7 @@ class MainWindow(wx.Frame):
         self._set_bandwidth(scene.bandwidth)
         self._apply_mode_overrides(scene)
         self._apply_sensitivity_override(scene.squelch_sensitivity)
+        self._apply_squelch_override(scene.squelch_enabled)
         landing = scene.landing_freq()
         if landing is not None:
             self._cursor.reset_offset()
@@ -620,7 +663,10 @@ class MainWindow(wx.Frame):
         self._refresh_band_button()
         self._update_context_anchor()
         self._persist_op_state()
-        speech.output(_("Band {name}").format(name=scene.name))
+        speech.output(
+            _("Band {name}").format(name=scene.name)
+            + self._squelch_override_suffix()
+        )
 
     def _cycle_scene(self, direction: int) -> None:
         """Select the next/previous scene (VFO mode only)."""
@@ -654,9 +700,14 @@ class MainWindow(wx.Frame):
             on_rds_station=lambda n: wx.CallAfter(self._on_rds_station, n),
         )
         if not self._radio.start(callbacks):
-            speech.output(_("Could not open SDR device."))
+            msg = self._radio.last_open_error or _("Could not open SDR device.")
+            speech.output(msg)
+            self._statusbar.SetStatusText(msg)
             return
         self._cursor.set_pipeline(self._radio.pipeline)
+        # RadioController.start() seeds the global squelch setting; re-apply
+        # any band/channel override on top of it.
+        self._sync_squelch_ui()
         self._start_btn.SetLabel(_("\u25a0 Stop"))
         status = _("Receiving — {freq}").format(freq=fmt_freq(self._cursor.listening_freq()))
         srv = self._settings.active_rtl_tcp_server()
@@ -787,29 +838,29 @@ class MainWindow(wx.Frame):
 
     def _adjust_squelch(self, delta: int) -> None:
         """Change squelch sensitivity by *delta* and announce."""
-        if not self._settings.squelch_enabled:
+        if not self._effective_squelch():
             return
         self._apply_sensitivity(self._settings.squelch_sensitivity + delta)
 
     def _set_squelch_enabled(self, enabled: bool) -> None:
-        """Enable or disable squelch."""
-        self._settings.squelch_enabled = enabled
-        self._audio.squelch_enabled = enabled
-        self._sq_off_btn.SetValue(not enabled)
-        if enabled:
-            self._sq_slider.Enable(True)
-            self._sq_lbl.SetLabel(str(self._settings.squelch_sensitivity))
-            speech.output(_("Squelch on"))
+        """Enable or disable squelch.
+
+        While a band/channel override is in force the toggle changes only
+        that live override (for this session); the band itself and the
+        global setting are untouched.  Otherwise it changes the global.
+        """
+        if self._squelch_override is not None:
+            self._squelch_override = enabled
         else:
-            self._sq_slider.Enable(False)
-            self._sq_lbl.SetLabel(_("Off"))
-            speech.output(_("Squelch off"))
+            self._settings.squelch_enabled = enabled
+        self._sync_squelch_ui()
+        speech.output(_("Squelch on") if enabled else _("Squelch off"))
 
     def _on_squelch_off_toggle(self, event: wx.CommandEvent) -> None:
         self._set_squelch_enabled(not event.IsChecked())
 
     def _toggle_squelch(self) -> None:
-        self._set_squelch_enabled(not self._settings.squelch_enabled)
+        self._set_squelch_enabled(not self._effective_squelch())
 
     def _monitor_down(self) -> None:
         """Momentary squelch defeat — hold to listen."""
@@ -829,7 +880,7 @@ class MainWindow(wx.Frame):
         if not self._monitor_active:
             return
         self._monitor_active = False
-        self._audio.squelch_enabled = self._settings.squelch_enabled
+        self._audio.squelch_enabled = self._effective_squelch()
         if hasattr(self, "_monitor_timer"):
             self._monitor_timer.Stop()
 
@@ -1082,7 +1133,7 @@ class MainWindow(wx.Frame):
             ctcss = getattr(demod, "ctcss_tone", None)
             if ctcss is not None:
                 parts.append(_("CTCSS {tone:.1f} Hz").format(tone=ctcss))
-        if not self._settings.squelch_enabled:
+        if not self._effective_squelch():
             parts.append(_("Squelch off"))
         else:
             parts.append(

@@ -157,6 +157,9 @@ class RFDialog(wx.Dialog):
                 break
         self._ifbw_choice.SetSelection(bw_idx)
         grid.Add(self._ifbw_choice, 1, wx.EXPAND)
+        # rtl_tcp has no tuner-bandwidth command: disable for remote devices.
+        self._device_choice.Bind(wx.EVT_CHOICE, self._on_device_change)
+        self._update_remote_only_controls()
 
         grid.Add(wx.StaticText(panel, label=_("Direct Sampling:")), 0, wx.ALIGN_CENTER_VERTICAL)
         self._ds_choice = wx.Choice(
@@ -291,6 +294,14 @@ class RFDialog(wx.Dialog):
         if dlg.ShowModal() != wx.ID_YES:
             self._bias_tee_cb.SetValue(False)
         dlg.Destroy()
+
+    def _on_device_change(self, _event: wx.CommandEvent) -> None:
+        self._update_remote_only_controls()
+
+    def _update_remote_only_controls(self) -> None:
+        """Disable controls that a remote (rtl_tcp) device can't honour."""
+        remote = self._device_choice.GetSelection() >= self._local_count
+        self._ifbw_choice.Enable(not remote)
 
     def _set_gain_enabled(self, enabled: bool) -> None:
         if self._gain_choice is not None:

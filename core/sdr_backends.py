@@ -76,6 +76,9 @@ except ImportError:
 class SDRBackend(ABC):
     """Abstract SDR backend — one per hardware library."""
 
+    #: Human-readable reason the last open() failed ("" = none / generic).
+    last_error: str = ""
+
     @abstractmethod
     def open(self, device_index: int, config: dict) -> bool:
         """Open the device. *config* contains centre_freq, sample_rate, gain, ppm, etc."""
@@ -507,7 +510,9 @@ _R820T_GAINS = [
     36.4, 37.2, 38.6, 40.2, 42.1, 43.4, 43.9, 44.5, 48.0, 49.6,
 ]
 
-# rtl_tcp command opcodes
+# rtl_tcp command opcodes (as implemented by osmocom/rtl-sdr and the
+# rtl-sdr-blog fork — both use the same table).  Note there is *no* tuner
+# bandwidth command: 0x0B sets the RTL crystal frequency.
 _CMD_SET_FREQ = 0x01
 _CMD_SET_SAMPLE_RATE = 0x02
 _CMD_SET_GAIN_MODE = 0x03
@@ -516,7 +521,6 @@ _CMD_SET_FREQ_CORRECTION = 0x05
 _CMD_SET_AGC_MODE = 0x08
 _CMD_SET_DIRECT_SAMPLING = 0x09
 _CMD_SET_OFFSET_TUNING = 0x0A
-_CMD_SET_TUNER_BANDWIDTH = 0x0B
 _CMD_SET_BIAS_TEE = 0x0E
 
 
@@ -530,6 +534,7 @@ class RtlTcpBackend(SDRBackend):
         self._cmd_lock = threading.Lock()
         self._tuner_type: int = 0
         self._gain_count: int = 0
+        self._bw_warned: bool = False
 
     def open(self, device_index: int, config: dict) -> bool:
         try:
@@ -559,6 +564,7 @@ class RtlTcpBackend(SDRBackend):
             self._sock = sock
         except Exception as exc:  # noqa: BLE001
             logger.error("rtl_tcp connect failed: %s", exc)
+            self.last_error = self._describe_connect_error(exc)
             try:
                 sock.close()
             except Exception:  # noqa: BLE001
@@ -572,25 +578,36 @@ class RtlTcpBackend(SDRBackend):
         ppm = config.get("ppm", 0)
         agc = config.get("agc_mode", False)
 
+        # Direct sampling first: it changes the signal path, so the
+        # frequency must be set in the right mode.
+        self._send_cmd(_CMD_SET_DIRECT_SAMPLING, int(config.get("direct_sampling", 0)))
         self._send_cmd(_CMD_SET_SAMPLE_RATE, sr)
         self._send_cmd(_CMD_SET_FREQ, freq)
-        if agc:
-            self._send_cmd(_CMD_SET_AGC_MODE, 1)
-            self._send_cmd(_CMD_SET_GAIN_MODE, 0)
-        else:
-            self._send_cmd(_CMD_SET_AGC_MODE, 0)
-            self._send_cmd(_CMD_SET_GAIN_MODE, 1)
-            self._send_cmd(_CMD_SET_GAIN, int(gain * 10))
+        self._send_gain_mode(agc, gain)
         if ppm != 0:
             self._send_cmd(_CMD_SET_FREQ_CORRECTION, ppm)
         self._send_cmd(_CMD_SET_OFFSET_TUNING, int(config.get("offset_tuning", False)))
-        bw = config.get("tuner_bandwidth", 0)
-        if bw:
-            self._send_cmd(_CMD_SET_TUNER_BANDWIDTH, bw)
+        # Tuner bandwidth: rtl_tcp has no such command (see set_tuner_bandwidth).
         self._send_cmd(_CMD_SET_BIAS_TEE, int(config.get("bias_tee", False)))
-        self._send_cmd(_CMD_SET_DIRECT_SAMPLING, int(config.get("direct_sampling", 0)))
 
         return True
+
+    def _describe_connect_error(self, exc: Exception) -> str:
+        """User-facing explanation of a failed connection."""
+        where = f"{self._host}:{self._port}"
+        if isinstance(exc, (socket.timeout, TimeoutError)):
+            return _(
+                "Remote server {where} is not responding. It may still be "
+                "releasing the previous session; wait a moment and try again."
+            ).format(where=where)
+        if isinstance(exc, ConnectionRefusedError):
+            return _("Remote server {where} refused the connection. "
+                     "Is rtl_tcp running?").format(where=where)
+        if isinstance(exc, socket.gaierror):
+            return _("Remote server name {host} could not be found.").format(
+                host=self._host)
+        return _("Could not connect to remote server {where}: {err}").format(
+            where=where, err=exc)
 
     def close(self) -> None:
         if self._sock is not None:
@@ -611,10 +628,12 @@ class RtlTcpBackend(SDRBackend):
         # Each complex sample = 2 bytes (uint8 I + uint8 Q)
         byte_count = chunk_size * 2
         buf = bytearray(byte_count)
+        view = memoryview(buf)
+        dsp_errors = 0
 
         while running():
+            # --- Receive one chunk (network errors end the stream) ---
             try:
-                view = memoryview(buf)
                 received = 0
                 while received < byte_count:
                     if not running():
@@ -626,22 +645,27 @@ class RtlTcpBackend(SDRBackend):
                     if n == 0:
                         raise ConnectionError("rtl_tcp server closed connection")
                     received += n
-
-                # Convert uint8 IQ pairs to complex64
-                raw = np.frombuffer(buf, dtype=np.uint8)
-                iq = raw.astype(np.float32)
-                iq = (iq - 127.5) / 127.5
-                samples = iq[0::2] + 1j * iq[1::2]
-                if on_samples is not None:
-                    on_samples(samples.astype(np.complex64))
-            except socket.timeout:
-                continue
             except Exception as exc:  # noqa: BLE001
                 if running():
                     logger.error("rtl_tcp stream error: %s", exc)
                     if on_error:
                         on_error(f"Stream error: {exc}")
                 return
+
+            # Convert uint8 IQ pairs to complex64
+            iq = (np.frombuffer(buf, dtype=np.uint8).astype(np.float32) - 127.5) / 127.5
+            samples = (iq[0::2] + 1j * iq[1::2]).astype(np.complex64)
+
+            # --- Process (a DSP bug must not tear down a healthy stream) ---
+            if on_samples is not None:
+                try:
+                    on_samples(samples)
+                except Exception:  # noqa: BLE001
+                    dsp_errors += 1
+                    if dsp_errors == 1 or dsp_errors % 1000 == 0:
+                        logger.exception(
+                            "DSP error processing rtl_tcp samples (%d so far)",
+                            dsp_errors)
 
     # -- Command sending --
 
@@ -671,18 +695,39 @@ class RtlTcpBackend(SDRBackend):
         if ppm != 0:
             self._send_cmd(_CMD_SET_FREQ_CORRECTION, ppm)
 
-    def set_agc_mode(self, on: bool, gain_db: float = 30.0) -> None:
-        self._send_cmd(_CMD_SET_AGC_MODE, int(on))
-        self._send_cmd(_CMD_SET_GAIN_MODE, 0 if on else 1)
-        if not on:
+    def _send_gain_mode(self, agc: bool, gain_db: float) -> None:
+        """AGC on → RTL digital AGC + tuner auto gain; off → manual gain.
+
+        Same semantics as the local PyRtlSdrBackend.  (Measured on an
+        RTL-SDR Blog V4: tuner auto gain *without* the RTL digital AGC sat
+        at −1 dBFS — clipping — versus about −9 dBFS with it.)
+        """
+        self._send_cmd(_CMD_SET_AGC_MODE, int(agc))
+        if agc:
+            self._send_cmd(_CMD_SET_GAIN_MODE, 0)
+        else:
+            self._send_cmd(_CMD_SET_GAIN_MODE, 1)
             self._send_cmd(_CMD_SET_GAIN, int(gain_db * 10))
+
+    def set_agc_mode(self, on: bool, gain_db: float = 30.0) -> None:
+        self._send_gain_mode(on, gain_db)
 
     def set_offset_tuning(self, on: bool) -> None:
         self._send_cmd(_CMD_SET_OFFSET_TUNING, int(on))
 
     def set_tuner_bandwidth(self, bw_hz: int) -> int:
-        self._send_cmd(_CMD_SET_TUNER_BANDWIDTH, bw_hz)
-        return bw_hz  # rtl_tcp can't report the actual applied BW
+        """Not supported over rtl_tcp — the server chooses the bandwidth.
+
+        The rtl_tcp protocol has no tuner-bandwidth command.  This used to
+        send opcode 0x0B, which is actually *set RTL crystal frequency*
+        (``rtlsdr_set_xtal_freq``) and re-derived the tuner clock on every
+        radio start and modulation change.  Returns 0 (automatic).
+        """
+        if bw_hz and not self._bw_warned:
+            logger.info("rtl_tcp: tuner bandwidth is not supported remotely; "
+                        "the server uses automatic bandwidth")
+            self._bw_warned = True
+        return 0
 
     def set_bias_tee(self, on: bool, gpio: int = 0) -> None:
         # rtl_tcp's bias-tee command targets the server's fixed GPIO.

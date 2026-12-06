@@ -59,6 +59,11 @@ class RadioController:
     def sdr(self) -> SDRDevice:
         return self._sdr
 
+    @property
+    def last_open_error(self) -> str:
+        """Specific reason the last start() failed to open the SDR ("" if none)."""
+        return self._sdr.last_error
+
     def set_error_callback(self, cb: Callable[[str], None]) -> None:
         self._sdr.on_error = cb
 
@@ -74,6 +79,25 @@ class RadioController:
 
         Returns True on success, False if SDR couldn't be opened.
         """
+        # Seed the device with the real configuration *before* opening, so
+        # the backend's initial command burst is already correct.  (For
+        # rtl_tcp it used to send SDRDevice defaults first — 98.1 MHz,
+        # manual 30 dB, bias-tee off — then the real settings a moment
+        # later, retuning the dongle and power-cycling a bias-tee LNA.)
+        s = self._settings
+        sdr = self._sdr
+        sdr.centre_freq = self._hw_freq(s.frequency)
+        sdr.sample_rate = s.sample_rate
+        sdr.gain = s.gain
+        sdr.ppm = s.ppm
+        sdr.agc_mode = s.agc_mode
+        sdr.offset_tuning = s.offset_tuning
+        sdr.tuner_bandwidth = s.tuner_bandwidth
+        sdr.direct_sampling = s.direct_sampling
+        sdr.tuner_dithering = s.tuner_dithering
+        sdr.bias_tee = s.bias_tee
+        sdr.bias_tee_gpio = s.bias_tee_gpio
+
         if not self._sdr.open():
             return False
 
@@ -109,6 +133,7 @@ class RadioController:
         # Sync squelch state
         self._audio.squelch_enabled = self._settings.squelch_enabled
         self._audio.current_mode = mode
+        self._audio.reset_squelch_metrics()
         self._pipeline.set_squelch_sensitivity(self._settings.squelch_sensitivity)
 
         # Configure SDR hardware. Direct sampling first: it changes the
@@ -164,7 +189,8 @@ class RadioController:
         # Force squelch gate closed so it must re-open based on the new
         # frequency's metrics.  Prevents stale open state during scanning.
         if hasattr(self._audio, "_sq_open"):
-            self._audio._sq_open = False
+            self._audio._sq_detect = False
+            self._audio._sq_open = not self._audio.squelch_enabled
             self._audio._sq_hang_remaining = 0
 
     def set_mode(
@@ -177,6 +203,7 @@ class RadioController:
         if self._pipeline is not None:
             self._pipeline.set_mode(mode, wfm_kwargs or {}, nfm_kwargs or {})
         self._audio.current_mode = mode
+        self._audio.reset_squelch_metrics()
         if self._running:
             self._sdr.set_tuner_bandwidth(0)
 

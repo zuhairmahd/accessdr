@@ -8,10 +8,10 @@ Three strategies:
   when only noise is received the discriminator is wideband white noise.
   Lower ``noise_db`` ⇒ stronger signal.
 
-* **AMCarrierMetric** (carrier-to-noise ratio) — for AM/DSB.  Measures the
-  ratio of carrier level to noise on the channel-filtered IQ envelope.
-  Hardware airband receivers detect the AM carrier presence this way
-  rather than using broadband RSSI.  Higher ``cnr_db`` ⇒ stronger signal.
+* **AMChannelSNR** (in-channel SNR) — for AM.  Compares the power inside
+  the channel to the noise floor of the surrounding baseband (median of the
+  power spectrum, which ignores the station itself).  Independent of
+  modulation depth and RF gain.  Higher ``cnr_db`` ⇒ stronger signal.
 
 * **AdaptiveNoiseFloor** — for SSB/CW (no carrier to detect).  Tracks the
   RSSI noise floor with a slow IIR follower and returns an automatic
@@ -39,7 +39,8 @@ def sensitivity_to_margins(sensitivity: int) -> dict[str, float]:
     s = max(0, min(10, sensitivity))
     return {
         "fm_margin": 2.0 + s * 1.5,      # 2–17 dB
-        "am_margin": 1.0 + s * 0.8,      # 1–9 dB
+        # AM in-channel SNR threshold: 0 → 0 dB, 5 → 3 dB, 10 → 12 dB.
+        "am_margin": 0.6 * s if s <= 5 else 3.0 + 1.8 * (s - 5),
         "rssi_headroom": 4.0 + s * 2.0,  # 4–24 dB
     }
 
@@ -94,39 +95,80 @@ class FMNoiseMetric:
 # AM carrier-to-noise squelch
 # ---------------------------------------------------------------------------
 
-class AMCarrierMetric:
-    """Carrier-to-noise ratio meter for AM squelch.
+class AMChannelSNR:
+    """In-channel signal-to-noise meter for AM squelch.
 
-    Operates on the channel-filtered IQ envelope (already computed by the
-    AM demodulator).  When an AM carrier is present the envelope has a
-    large mean (the carrier) with variance from modulation + noise.
-    When no carrier is present the envelope is rectified noise with a
-    small, noisy mean.
+    Works on the *unfiltered* baseband IQ (so the spectrum around the
+    channel is visible):
 
-    The metric is ``cnr_db = 10·log10(mean² / var)``.  A strong
-    unmodulated carrier gives CNR ≫ 20 dB; noise-only gives CNR ≈ 1–5 dB.
-    Modulated voice typically gives 8–15 dB depending on modulation depth.
+    * ``N0``  — noise power per FFT bin, estimated as ``median(PSD) / ln 2``.
+      Noise bins are exponentially distributed, so the median is ``ln 2``
+      times the mean; the median also ignores the station and any
+      neighbouring stations as long as they cover < 50 % of the baseband.
+    * ``P_ch`` — total power in the bins inside ``±channel_bw``.
+    * ``snr_db = 10·log10((P_ch − N0·B) / (N0·B))``.
 
-    Higher cnr_db ⇒ stronger signal (same polarity as RSSI, unlike FM
-    noise metric which is inverted).
+    Pure noise reads well below 0 dB; any receivable AM signal reads above
+    it whatever its modulation depth.  (The previous ``mean²/var`` envelope
+    metric read 5.6 dB on noise and only ~7 dB on a strong 60 %-modulated
+    station, so no threshold could separate them.)
+
+    Until the first chunk is measured the metric reports :data:`FLOOR_DB`,
+    so the squelch stays closed instead of opening on a start-up transient.
     """
 
-    def __init__(self) -> None:
-        self._smooth_db: float = 0.0
-        self._alpha: float = 0.15  # ~70 ms time constant at ~37 chunks/s
+    FLOOR_DB: float = -30.0
+    CEIL_DB: float = 60.0
 
-    def process(self, envelope: np.ndarray) -> float:
-        """Feed the IQ envelope (|IQ|), return smoothed CNR in dB."""
-        mean_sq = float(np.mean(envelope)) ** 2
-        var = float(np.var(envelope))
-        # CNR = carrier power / noise+modulation power
-        cnr = mean_sq / max(var, 1e-20)
-        cnr_db = 10.0 * np.log10(max(cnr, 1e-10))
-        self._smooth_db += self._alpha * (cnr_db - self._smooth_db)
+    def __init__(self, sample_rate: float, channel_bw: float,
+                 alpha: float = 0.15) -> None:
+        self._rate = float(sample_rate)
+        self._bw = float(channel_bw)
+        self._alpha = alpha  # ~70 ms time constant at ~37 chunks/s
+        self._smooth_db: float | None = None
+        # Per-length cache of (window, in-channel mask) — the decimator
+        # alternates between two chunk lengths, so this stays tiny.
+        self._cache: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+
+    @property
+    def value_db(self) -> float:
+        """Smoothed SNR in dB (``FLOOR_DB`` before the first reading)."""
+        return self.FLOOR_DB if self._smooth_db is None else self._smooth_db
+
+    def _setup(self, n: int) -> tuple[np.ndarray, np.ndarray]:
+        cached = self._cache.get(n)
+        if cached is None:
+            window = np.hanning(n).astype(np.float32)
+            freqs = np.fft.fftfreq(n, d=1.0 / self._rate)
+            mask = np.abs(freqs) <= self._bw
+            cached = (window, mask)
+            if len(self._cache) > 8:
+                self._cache.clear()
+            self._cache[n] = cached
+        return cached
+
+    def process(self, iq: np.ndarray) -> float:
+        """Feed one chunk of baseband IQ, return the smoothed SNR in dB."""
+        n = len(iq)
+        if n < 64:
+            return self.value_db
+        window, mask = self._setup(n)
+        psd = np.abs(np.fft.fft(iq * window)) ** 2
+        n0 = float(np.median(psd)) / np.log(2.0)
+        bins = int(np.count_nonzero(mask))
+        noise = max(n0 * bins, 1e-30)
+        p_ch = float(np.sum(psd[mask]))
+        snr = (p_ch - noise) / noise
+        snr_db = 10.0 * np.log10(snr) if snr > 1e-3 else self.FLOOR_DB
+        snr_db = min(max(snr_db, self.FLOOR_DB), self.CEIL_DB)
+        if self._smooth_db is None:
+            self._smooth_db = snr_db
+        else:
+            self._smooth_db += self._alpha * (snr_db - self._smooth_db)
         return self._smooth_db
 
     def reset(self) -> None:
-        self._smooth_db = 0.0
+        self._smooth_db = None
 
 
 # ---------------------------------------------------------------------------
@@ -175,37 +217,28 @@ class FMAutoThreshold:
         self._ceiling = None
 
 
-class AMAutoThreshold:
-    """Adaptive threshold for AM carrier squelch.
+class AMSnrThreshold:
+    """Fixed AM squelch threshold on the in-channel SNR.
 
-    Tracks the *high* end of the CNR metric (noise-only ceiling) and
-    sets the threshold a margin above it.  When no signal is present,
-    CNR is low (~1–5 dB); when a signal is present, CNR is high.
+    :class:`AMChannelSNR` is already referenced to the measured noise floor,
+    so the threshold is simply the sensitivity margin (dB above noise).  It
+    deliberately does **not** learn from the signal: the previous adaptive
+    "noise ceiling" learned whatever was on frequency at start-up — the
+    station itself — and closed the squelch on it about a second later.
     """
 
-    def __init__(self, margin_db: float = 5.0) -> None:
+    def __init__(self, margin_db: float = 3.0) -> None:
         self._margin = margin_db
-        self._ceiling: float | None = None
-        self._alpha_fast: float = 0.05
-        self._alpha_slow: float = 0.002
 
     def set_margin(self, margin_db: float) -> None:
         self._margin = margin_db
 
-    def update(self, cnr_db: float) -> float:
-        """Feed CNR, return the auto squelch threshold."""
-        if self._ceiling is None:
-            self._ceiling = cnr_db
-        elif cnr_db < self._ceiling + self._margin:
-            # Near or below ceiling (noise only) — track quickly
-            self._ceiling += self._alpha_fast * (cnr_db - self._ceiling)
-        else:
-            # Signal present — let ceiling drift up very slowly
-            self._ceiling += self._alpha_slow * (cnr_db - self._ceiling)
-        return self._ceiling + self._margin
+    def update(self, snr_db: float) -> float:
+        """Return the squelch threshold (dB) — independent of *snr_db*."""
+        return self._margin
 
     def reset(self) -> None:
-        self._ceiling = None
+        """Nothing to reset (kept for interface parity with the others)."""
 
 
 class AdaptiveNoiseFloor:

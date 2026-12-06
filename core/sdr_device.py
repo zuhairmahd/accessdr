@@ -46,6 +46,8 @@ class SDRDevice:
 
         self.on_samples: Optional[Callable[[np.ndarray], None]] = None
         self.on_error: Optional[Callable[[str], None]] = None
+        #: Specific reason the last open() failed ("" = none / generic).
+        self.last_error: str = ""
 
     # ------------------------------------------------------------------
     # Lifecycle
@@ -69,8 +71,12 @@ class SDRDevice:
             bias_tee=self.bias_tee,
             bias_tee_gpio=self.bias_tee_gpio,
         )
+        self.last_error = ""
         if not backend.open(device_index, config):
-            if self.on_error:
+            self.last_error = backend.last_error
+            # A specific reason is announced by the caller; only fall back to
+            # the generic error callback when the backend gave none.
+            if not self.last_error and self.on_error:
                 self.on_error("SDR open failed")
             return False
         self._backend = backend

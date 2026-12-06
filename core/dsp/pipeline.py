@@ -22,7 +22,7 @@ from core.dsp.mixer import Mixer
 from core.dsp.noise_blanker import NoiseBlanker
 from core.dsp.spectrum import SpectrumAnalyser
 from core.dsp.squelch_metric import (
-    AdaptiveNoiseFloor, AMAutoThreshold, FMAutoThreshold, sensitivity_to_margins,
+    AdaptiveNoiseFloor, AMSnrThreshold, FMAutoThreshold, sensitivity_to_margins,
 )
 
 logger = logging.getLogger(__name__)
@@ -48,6 +48,18 @@ class DSPPipeline:
     Constructed once per radio start; holds all mutable DSP state that
     was previously scattered across MainWindow.
     """
+
+    # AM squelch start-up settle (radio start / modulation change only — not
+    # retune, so the scanner's 0.3 s dwell still works).  The first IQ after
+    # a start reflects the gain/AGC settling and, over rtl_tcp, data captured
+    # before the new settings landed; measured at 0.2–0.7 s, it reads as a
+    # signal and opened the squelch on empty frequencies.  The squelch stays
+    # closed until the wideband RF level is stable.
+    SETTLE_MIN_S: float = 0.2      # never shorter than this
+    SETTLE_MAX_S: float = 1.5      # never longer than this
+    SETTLE_STABLE_S: float = 0.1   # RF level must be steady this long …
+    SETTLE_STABLE_DB: float = 1.5  # … within this many dB
+    SETTLE_STEP_DB: float = 3.0    # a jump this big (within SETTLE_MAX_S) re-arms
 
     def __init__(
         self,
@@ -124,6 +136,13 @@ class DSPPipeline:
         # Retune flag
         self._retune_pending = False
 
+        # AM squelch start-up settle (see SETTLE_* above)
+        chunk_s = chunk_size / max(sample_rate, 1)
+        self._settle_min = max(1, int(round(self.SETTLE_MIN_S / chunk_s)))
+        self._settle_max = max(self._settle_min, int(round(self.SETTLE_MAX_S / chunk_s)))
+        self._settle_window = max(2, int(round(self.SETTLE_STABLE_S / chunk_s)))
+        self._start_settle()
+
         # WFM kwargs for mode rebuilds
         self._wfm_kwargs = wfm_kwargs or {}
 
@@ -131,8 +150,8 @@ class DSPPipeline:
         self._adaptive_floor = AdaptiveNoiseFloor()
         # FM carrier squelch auto threshold
         self._fm_auto_threshold = FMAutoThreshold()
-        # AM carrier-to-noise auto threshold
-        self._am_auto_threshold = AMAutoThreshold()
+        # AM in-channel SNR threshold (fixed, set from sensitivity)
+        self._am_auto_threshold = AMSnrThreshold()
 
     @property
     def baseband_rate(self) -> int:
@@ -183,6 +202,32 @@ class DSPPipeline:
             self._mode, self._baseband_rate, AUDIO_RATE, **kwargs,
         )
 
+    def _start_settle(self) -> None:
+        self._settling = True
+        self._settle_count = 0
+        self._settle_rf: list[float] = []
+
+    def _update_settle(self, rf_db: float) -> bool:
+        """Feed one chunk's RF level; return True while still settling.
+
+        Called for every chunk during the first SETTLE_MAX_S after a start:
+        a late gain/AGC step (seen at ~0.7 s over rtl_tcp, after a brief
+        steady patch) re-arms the settle even if it had already ended.
+        """
+        self._settle_count += 1
+        if self._settle_rf and abs(rf_db - self._settle_rf[-1]) > self.SETTLE_STEP_DB:
+            self._settling = True
+        self._settle_rf.append(rf_db)
+        del self._settle_rf[:-self._settle_window]
+        steady = (
+            len(self._settle_rf) == self._settle_window
+            and max(self._settle_rf) - min(self._settle_rf) <= self.SETTLE_STABLE_DB
+        )
+        if self._settle_count >= self._settle_max or (
+                self._settle_count >= self._settle_min and steady):
+            self._settling = False
+        return self._settling
+
     def notify_retune(self) -> None:
         """Called when the user retunes — resets stereo/RDS tracking."""
         self._retune_pending = True
@@ -223,6 +268,7 @@ class DSPPipeline:
             self._adaptive_floor.reset()
             self._fm_auto_threshold.reset()
             self._am_auto_threshold.reset()
+            self._start_settle()
 
         # Handle retune
         if self._retune_pending:
@@ -251,7 +297,8 @@ class DSPPipeline:
 
         # RF power measurement (dBFS)
         iq_power = float(np.vdot(iq, iq).real) / len(iq)
-        self._signal_db_setter(10.0 * np.log10(max(iq_power, 1e-10)))
+        rf_db = 10.0 * np.log10(max(iq_power, 1e-10))
+        self._signal_db_setter(rf_db)
 
         # Spectrum analysis (throttled)
         self._spec_skip += 1
@@ -281,7 +328,20 @@ class DSPPipeline:
                 self._cb.auto_squelch_threshold_setter(
                     self._fm_auto_threshold.update(noise_db_val))
         elif cnr_db_val is not None:
-            # AM mode — forward the carrier-to-noise ratio + threshold
+            # AM mode — forward the in-channel SNR + threshold
+            was_settling = self._settling
+            if self._settle_count < self._settle_max:
+                self._update_settle(rf_db)
+            if self._settling:
+                # Hold the squelch closed while the front end settles.
+                cnr_db_val = float("-inf")
+            elif was_settling:
+                # Just settled: start the metric afresh so the transient
+                # doesn't linger in its EMA (closed until the next reading).
+                metric = getattr(self._demodulator, "_cnr_metric", None)
+                if metric is not None:
+                    metric.reset()
+                cnr_db_val = float("-inf")
             if self._cb.noise_db_setter is not None:
                 self._cb.noise_db_setter(cnr_db_val)
             if self._cb.auto_squelch_threshold_setter is not None:
