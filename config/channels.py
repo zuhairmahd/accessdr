@@ -35,6 +35,7 @@ class Channel:
     wfm_hiblend_enabled: Optional[bool] = None
     wfm_rds_enabled: Optional[bool] = None
     squelch_sensitivity: Optional[int] = None  # per-channel sensitivity (0–10); None = keep
+    squelch_enabled: Optional[bool] = None  # True/False override; None = keep global
 
 
 @dataclass

@@ -20,6 +20,9 @@ from config.modes import BW_OPTIONS, MODES, STEP_LABELS, STEPS
 from config.scenes import Scene, SceneStore
 from ui.formatting import fmt_freq, parse_freq
 from ui.panels import band_tree
+from ui.panels.squelch_override import (
+    get_squelch_choice, make_squelch_choice, set_squelch_choice,
+)
 
 # Step choice: a leading "follow tuning step" entry maps to step == 0.
 _STEP_VALUES = [0] + STEPS
@@ -138,6 +141,9 @@ class ScenesPanel(wx.Panel):
         adv_grid.Add(wx.StaticText(self, label=_("Squelch sensitivity (0–10):")), 0, wx.ALIGN_CENTER_VERTICAL)
         self._squelch_ctrl = wx.TextCtrl(self, name="Squelch sensitivity override")
         adv_grid.Add(self._squelch_ctrl, 1, wx.EXPAND)
+        adv_grid.Add(wx.StaticText(self, label=_("Squelch:")), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._sq_enabled_ctrl = make_squelch_choice(self, "Band squelch on or off")
+        adv_grid.Add(self._sq_enabled_ctrl, 1, wx.EXPAND)
         adv_sizer.Add(adv_grid, 0, wx.EXPAND | wx.ALL, 6)
         form_sizer.Add(adv_sizer, 0, wx.EXPAND | wx.ALL, 4)
 
@@ -247,6 +253,7 @@ class ScenesPanel(wx.Panel):
         )
         self._default_ctrl.SetValue("" if s.default_freq is None else fmt_freq(s.default_freq))
         self._squelch_ctrl.SetValue("" if s.squelch_sensitivity is None else str(s.squelch_sensitivity))
+        set_squelch_choice(self._sq_enabled_ctrl, s.squelch_enabled)
         self._pending_overrides = {k: getattr(s, k) for k in self._OVERRIDE_KEYS}
         self._update_ms_btn()
 
@@ -274,6 +281,7 @@ class ScenesPanel(wx.Panel):
                 step=_STEP_VALUES[self._step_ctrl.GetSelection()],
                 default_freq=default_freq,
                 squelch_sensitivity=int(sq_text) if sq_text else None,
+                squelch_enabled=get_squelch_choice(self._sq_enabled_ctrl),
                 group=group,
             )
         except ValueError:
@@ -330,6 +338,7 @@ class ScenesPanel(wx.Panel):
         self._refresh_bw_choices(mode, bandwidth)
         self._default_ctrl.SetValue(fmt_freq(freq_hz))
         self._pending_overrides = {}
+        set_squelch_choice(self._sq_enabled_ctrl, None)
         self._update_ms_btn()
         self._name_ctrl.SetFocus()
         speech.output(

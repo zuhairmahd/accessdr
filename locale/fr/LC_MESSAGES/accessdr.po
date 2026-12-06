@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: accessdr 0.5.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-06-18 11:40+0100\n"
+"POT-Creation-Date: 2026-12-06 15:49-0500\n"
 "PO-Revision-Date: 2026-05-24 18:23+0200\n"
 "Last-Translator: Michel Such <michel.such@free.fr>\n"
 "Language: fr\n"
@@ -16,170 +16,170 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: main.py:54
 #, python-brace-format
 msgid "AccessDR v{version}"
 msgstr "AccessDR v{version}"
 
-#: config/bands.py:26 config/bands.py:34
+#: config/bands.py:27 config/bands.py:35
 msgid "Broadcast"
 msgstr ""
 
-#: config/bands.py:27 config/bands.py:35
+#: config/bands.py:28 config/bands.py:36
 msgid "Shortwave"
 msgstr ""
 
-#: config/bands.py:28 config/bands.py:36
+#: config/bands.py:29 config/bands.py:37
 msgid "Amateur"
 msgstr ""
 
-#: config/bands.py:29 config/bands.py:37
+#: config/bands.py:30 config/bands.py:38
 msgid "Aircraft / Marine"
 msgstr ""
 
-#: config/bands.py:30 config/bands.py:38
+#: config/bands.py:31 config/bands.py:39
 msgid "PMR / CB"
 msgstr ""
 
-#: config/bands.py:31 config/bands.py:39
+#: config/bands.py:32 config/bands.py:42
 msgid "Weather / Other"
 msgstr ""
 
-#: config/bands.py:43
+#: config/bands.py:46
 msgid "AM Radio"
 msgstr ""
 
-#: config/bands.py:45
+#: config/bands.py:48
 msgid "160m Ham"
 msgstr ""
 
-#: config/bands.py:46
+#: config/bands.py:49
 msgid "90m SW"
 msgstr ""
 
-#: config/bands.py:47
+#: config/bands.py:50
 msgid "80m Ham"
 msgstr ""
 
-#: config/bands.py:48
+#: config/bands.py:51
 msgid "75m SW"
 msgstr ""
 
-#: config/bands.py:49
+#: config/bands.py:52
 msgid "60m SW"
 msgstr ""
 
-#: config/bands.py:50
+#: config/bands.py:53
 msgid "49m SW"
 msgstr ""
 
-#: config/bands.py:51
+#: config/bands.py:54
 msgid "40m Ham"
 msgstr ""
 
-#: config/bands.py:52
+#: config/bands.py:55
 msgid "41m SW"
 msgstr ""
 
-#: config/bands.py:53
+#: config/bands.py:56
 msgid "31m SW"
 msgstr ""
 
-#: config/bands.py:54
+#: config/bands.py:57
 msgid "30m Ham"
 msgstr ""
 
-#: config/bands.py:55
+#: config/bands.py:58
 msgid "25m SW"
 msgstr ""
 
-#: config/bands.py:56
+#: config/bands.py:59
 msgid "22m SW"
 msgstr ""
 
-#: config/bands.py:57
+#: config/bands.py:60
 msgid "20m Ham"
 msgstr ""
 
-#: config/bands.py:58
+#: config/bands.py:61
 msgid "19m SW"
 msgstr ""
 
-#: config/bands.py:59
+#: config/bands.py:62
 msgid "16m SW"
 msgstr ""
 
-#: config/bands.py:60
+#: config/bands.py:63
 msgid "17m Ham"
 msgstr ""
 
-#: config/bands.py:61
+#: config/bands.py:64
 msgid "15m Ham"
 msgstr ""
 
-#: config/bands.py:62
+#: config/bands.py:65
 msgid "13m SW"
 msgstr ""
 
-#: config/bands.py:63
+#: config/bands.py:66
 msgid "12m Ham"
 msgstr ""
 
-#: config/bands.py:64
+#: config/bands.py:67
 msgid "CB 27m"
 msgstr ""
 
-#: config/bands.py:65
+#: config/bands.py:68
 msgid "10m Ham"
 msgstr ""
 
-#: config/bands.py:67
+#: config/bands.py:70
 msgid "6m Ham"
 msgstr ""
 
-#: config/bands.py:68
+#: config/bands.py:71
 msgid "FM Radio"
 msgstr ""
 
-#: config/bands.py:69
+#: config/bands.py:72
 msgid "Airband"
 msgstr ""
 
-#: config/bands.py:70
+#: config/bands.py:73
 msgid "2m Ham"
 msgstr ""
 
-#: config/bands.py:71
+#: config/bands.py:74
 msgid "Marine"
 msgstr ""
 
-#: config/bands.py:72
+#: config/bands.py:75
 msgid "NOAA WX"
 msgstr ""
 
-#: config/bands.py:73
+#: config/bands.py:76
 msgid "70cm Ham"
 msgstr ""
 
-#: config/bands.py:74
+#: config/bands.py:77
 msgid "PMR446"
 msgstr "PMR446"
 
-#: config/bands.py:76
+#: config/bands.py:79
 msgid "UHF CB"
 msgstr "CB UHF"
 
-#: config/bands.py:77
+#: config/bands.py:80
 msgid "GSM Up"
 msgstr ""
 
-#: config/bands.py:78
+#: config/bands.py:81
 msgid "GSM Down"
 msgstr ""
 
-#: config/bands.py:79
+#: config/bands.py:82
 msgid "DECT"
 msgstr "DECT"
 
@@ -192,11 +192,11 @@ msgstr ""
 msgid "Auto"
 msgstr "Auto"
 
-#: config/mode_params.py:31 config/mode_params.py:32 ui/main_window.py:1051
+#: config/mode_params.py:31 config/mode_params.py:32 ui/main_window.py:1122
 msgid "Stereo"
 msgstr "Stéréo"
 
-#: config/mode_params.py:32 ui/main_window.py:1051
+#: config/mode_params.py:32 ui/main_window.py:1122
 msgid "Mono"
 msgstr "Mono"
 
@@ -244,6 +244,30 @@ msgstr "100 kHz"
 msgid "1 MHz"
 msgstr "1 MHz"
 
+#: core/sdr_backends.py:600
+#, python-brace-format
+msgid ""
+"Remote server {where} is not responding. It may still be releasing the "
+"previous session; wait a moment and try again."
+msgstr ""
+"Le serveur distant {where} ne répond pas. Il libère peut-être encore la "
+"session précédente ; patientez un instant puis réessayez."
+
+#: core/sdr_backends.py:604
+#, python-brace-format
+msgid "Remote server {where} refused the connection. Is rtl_tcp running?"
+msgstr "Le serveur distant {where} a refusé la connexion. rtl_tcp est-il lancé ?"
+
+#: core/sdr_backends.py:607
+#, python-brace-format
+msgid "Remote server name {host} could not be found."
+msgstr "Le serveur distant {host} est introuvable."
+
+#: core/sdr_backends.py:609
+#, python-brace-format
+msgid "Could not connect to remote server {where}: {err}"
+msgstr "Impossible de se connecter au serveur distant {where} : {err}"
+
 #: ui/cursor_controller.py:202
 #, python-brace-format
 msgid "{freq}, {db:.0f} dBFS, {s_unit}"
@@ -253,458 +277,485 @@ msgstr "{freq}, {db:.0f} dBFS, {s_unit}"
 msgid "Cursor centred, offset cleared."
 msgstr "Curseur centré, décalage effacé."
 
-#: ui/main_window.py:164
+#: ui/main_window.py:167
 msgid "E&xit\tAlt+F4"
 msgstr "&Quitter\tAlt+F4"
 
-#: ui/main_window.py:165
+#: ui/main_window.py:168
 msgid "&File"
 msgstr "&Fichier"
 
-#: ui/main_window.py:169
+#: ui/main_window.py:172
 msgid "&Enter Frequency…\tCtrl+Q"
 msgstr "&Entrez la Fréquence…\tCtrl+Q"
 
-#: ui/main_window.py:170
+#: ui/main_window.py:173
 msgid "&Bands…\tCtrl+Shift+B"
 msgstr ""
 
-#: ui/main_window.py:171
+#: ui/main_window.py:174
 msgid "Sca&nner…\tCtrl+N"
 msgstr "Sca&nner…\tCtrl+N"
 
-#: ui/main_window.py:175
+#: ui/main_window.py:178
 msgid "&Radio"
 msgstr "&Radio"
 
-#: ui/main_window.py:179
+#: ui/main_window.py:182
 msgid "&RF Settings…\tCtrl+R"
 msgstr "Paramètres &RF…\tCtrl+R"
 
-#: ui/main_window.py:180
+#: ui/main_window.py:183
 msgid "&Spectrum Settings…\tCtrl+S"
 msgstr "Paramètres du &Spectre…\tCtrl+S"
 
-#: ui/main_window.py:181
+#: ui/main_window.py:184
 msgid "&Audio Settings…\tCtrl+D"
 msgstr "Paramètres &Audio…\tCtrl+D"
 
-#: ui/main_window.py:182
+#: ui/main_window.py:185
 msgid "R&ecording Settings…\tCtrl+E"
 msgstr "Paramètres d'&Enregistrement…\tCtrl+E"
 
-#: ui/main_window.py:184
+#: ui/main_window.py:187
 msgid "Remote SD&R…\tCtrl+G"
 msgstr "SD&R Distant…\tCtrl+G"
 
-#: ui/main_window.py:190
+#: ui/main_window.py:193
 msgid "&Options"
 msgstr "&Options"
 
-#: ui/main_window.py:196
+#: ui/main_window.py:199
 msgid "&User Guide…\tCtrl+H"
 msgstr "Guide de l'&Utilisateur…\tCtrl+H"
 
-#: ui/main_window.py:197
+#: ui/main_window.py:200
 msgid "&Keyboard Shortcuts…\tF1"
 msgstr "Raccourcis &Clavier…\tF1"
 
-#: ui/main_window.py:198
+#: ui/main_window.py:201
 msgid "Check for &Updates…"
 msgstr ""
 
-#: ui/main_window.py:200
+#: ui/main_window.py:203
 msgid "&About AccessDR"
 msgstr "&À propos d'&AccessDR"
 
-#: ui/main_window.py:203
+#: ui/main_window.py:206
 msgid "&Help"
 msgstr "&Aide"
 
-#: ui/main_window.py:222 ui/main_window.py:671
+#: ui/main_window.py:225 ui/main_window.py:722
 msgid "▶ Start"
 msgstr "▶ Démarrage"
 
-#: ui/main_window.py:228
+#: ui/main_window.py:231
 msgid "Volume:"
 msgstr "Volume:"
 
-#: ui/main_window.py:236
+#: ui/main_window.py:239
 msgid "Mute (M)"
 msgstr "Muet (M)"
 
-#: ui/main_window.py:243
+#: ui/main_window.py:246 ui/panels/channels_panel.py:131
+#: ui/panels/scenes_panel.py:144
 msgid "Squelch:"
-msgstr ""
+msgstr "Squelch :"
 
-#: ui/main_window.py:257
+#: ui/main_window.py:260
 msgid "Off (Ctrl+Shift+A)"
 msgstr ""
 
 #: ui/dialogs/mode_settings_dialog.py:86 ui/dialogs/rf_dialog.py:36
-#: ui/main_window.py:264 ui/main_window.py:788
+#: ui/main_window.py:267 ui/main_window.py:628 ui/panels/squelch_override.py:15
 msgid "Off"
-msgstr ""
+msgstr "Désactivé"
 
-#: ui/dialogs/accessible_help.py:166 ui/main_window.py:284
+#: ui/dialogs/accessible_help.py:166 ui/main_window.py:289
 msgid "Channels"
 msgstr ""
 
-#: ui/main_window.py:291 ui/main_window.py:844
+#: ui/main_window.py:296 ui/main_window.py:912
 msgid "Start Sweep (Ctrl+F5)"
 msgstr "Démarrer le Balayage (Ctrl+F5)"
 
-#: ui/main_window.py:321
+#: ui/main_window.py:326
 msgid "Frequency:"
 msgstr "Fréquence:"
 
-#: ui/main_window.py:342
+#: ui/main_window.py:347
 msgid "Step:"
 msgstr "Pas:"
 
-#: ui/main_window.py:354 ui/panels/channels_panel.py:109
-#: ui/panels/scenes_panel.py:103
+#: ui/main_window.py:359 ui/panels/channels_panel.py:112
+#: ui/panels/scenes_panel.py:106
 msgid "Modulation:"
 msgstr ""
 
-#: ui/main_window.py:358 ui/panels/channels_panel.py:114
-#: ui/panels/scenes_panel.py:108
+#: ui/main_window.py:363 ui/panels/channels_panel.py:117
+#: ui/panels/scenes_panel.py:111
 msgid "Settings…"
 msgstr ""
 
-#: ui/main_window.py:360 ui/panels/channels_panel.py:120
-#: ui/panels/scenes_panel.py:114
+#: ui/main_window.py:365 ui/panels/channels_panel.py:123
+#: ui/panels/scenes_panel.py:117
 msgid "Bandwidth:"
 msgstr ""
 
-#: ui/main_window.py:369
+#: ui/main_window.py:374
 msgid "VFO"
 msgstr ""
 
-#: ui/main_window.py:373 ui/main_window.py:1404
+#: ui/main_window.py:378 ui/main_window.py:1488
 msgid "Ready — no device connected."
 msgstr "Prêt — Aucun périphérique connecté."
 
-#: ui/main_window.py:421
+#: ui/main_window.py:427
 #, python-brace-format
 msgid "Enter frequency ({unit}):"
 msgstr "Entrez la fréquence ({unit}):"
 
-#: ui/main_window.py:422
+#: ui/main_window.py:428
 msgid "Tune to Frequency"
 msgstr "Accorder à la Fréquence"
 
-#: ui/main_window.py:429 ui/main_window.py:450 ui/panels/channels_panel.py:298
-#: ui/panels/scenes_panel.py:263
+#: ui/main_window.py:435 ui/main_window.py:456 ui/panels/channels_panel.py:306
+#: ui/panels/scenes_panel.py:270
 msgid "Invalid frequency."
 msgstr "Fréquence invalide."
 
-#: ui/main_window.py:442
+#: ui/main_window.py:448
 #, python-brace-format
 msgid "Enter listening frequency ({unit}):"
 msgstr "Entrez l fréquence d'écoute ({unit}):"
 
-#: ui/main_window.py:443
+#: ui/main_window.py:449
 msgid "Set Listening Frequency"
 msgstr "Définir la fréquence d'écoute"
 
-#: ui/main_window.py:455 ui/main_window.py:931 ui/main_window.py:1080
+#: ui/main_window.py:461 ui/main_window.py:999 ui/main_window.py:1151
 #, python-brace-format
 msgid "Listening {freq}"
 msgstr "À l'écoute de {freq}"
 
-#: ui/main_window.py:461 ui/main_window.py:467
+#: ui/main_window.py:467 ui/main_window.py:473
 #, python-brace-format
 msgid "Step {step}"
 msgstr "Pas {step}"
 
-#: ui/main_window.py:490 ui/main_window.py:510
+#: ui/main_window.py:496 ui/main_window.py:516
 #, python-brace-format
 msgid "Modulation {mode}"
 msgstr ""
 
-#: ui/main_window.py:498
+#: ui/main_window.py:504
 #, python-brace-format
 msgid "Bandwidth {bw}"
 msgstr "Largeur de bande {bw}"
 
-#: ui/main_window.py:546
+#: ui/main_window.py:552
 #, python-brace-format
 msgid "{mode} settings applied."
 msgstr ""
 
-#: ui/main_window.py:577
+#: ui/main_window.py:583
 msgid "Band edge"
 msgstr ""
 
-#: ui/main_window.py:579
+#: ui/main_window.py:585
 msgid "No channels in this map."
 msgstr ""
 
-#: ui/main_window.py:599
+#: ui/main_window.py:617
+msgid "squelch off"
+msgstr "squelch désactivé"
+
+#: ui/main_window.py:641
 #, python-brace-format
 msgid "Channel {n}, {label}, {freq}"
 msgstr ""
 
-#: ui/main_window.py:623
+#: ui/main_window.py:667
 #, python-brace-format
 msgid "Band {name}"
 msgstr ""
 
-#: ui/main_window.py:628
+#: ui/main_window.py:674
 msgid "Bands are available in VFO mode."
 msgstr ""
 
-#: ui/main_window.py:657
+#: ui/main_window.py:703
 msgid "Could not open SDR device."
 msgstr "Impossible d'ouvrir le périphérique SDR."
 
-#: ui/main_window.py:660
+#: ui/main_window.py:711
 msgid "■ Stop"
 msgstr "■ Stop"
 
-#: ui/main_window.py:661
+#: ui/main_window.py:712
 #, python-brace-format
 msgid "Receiving — {freq}"
 msgstr "Réception sur — {freq}"
 
-#: ui/main_window.py:664
+#: ui/main_window.py:715
 #, python-brace-format
 msgid " [Remote: {name}]"
 msgstr " [Distant : {name}]"
 
-#: ui/main_window.py:666
+#: ui/main_window.py:717
 msgid "Radio started."
 msgstr "Radio démarrée."
 
-#: ui/dialogs/scanner_dialog.py:254 ui/main_window.py:672
-#: ui/main_window.py:1149
+#: ui/dialogs/scanner_dialog.py:295 ui/main_window.py:723
+#: ui/main_window.py:1230
 msgid "Stopped."
 msgstr "Arrêtée."
 
-#: ui/main_window.py:673
+#: ui/main_window.py:724
 msgid "Radio stopped."
 msgstr "Radio arrêtée."
 
-#: ui/main_window.py:685 ui/main_window.py:1054
+#: ui/main_window.py:736 ui/main_window.py:1125
 #, python-brace-format
 msgid "RDS: {name}"
 msgstr "RDS: {name}"
 
-#: ui/main_window.py:714
+#: ui/main_window.py:765
 #, python-brace-format
 msgid "Spectrum {start} to {end}"
 msgstr "Spectre de {start} à {end}"
 
-#: ui/main_window.py:725
+#: ui/main_window.py:776
 #, python-brace-format
 msgid "Signal {s_unit}, {db:.0f} dBFS"
 msgstr "Signal {s_unit}, {db:.0f} dBFS"
 
-#: ui/main_window.py:740 ui/main_window.py:769
+#: ui/main_window.py:791 ui/main_window.py:820
 #, python-brace-format
 msgid "Volume {v} percent"
 msgstr "Volume {v} pourcent"
 
-#: ui/main_window.py:746 ui/main_window.py:1014 ui/main_window.py:1075
+#: ui/main_window.py:797 ui/main_window.py:1085 ui/main_window.py:1146
 msgid "Muted"
 msgstr "Son désactivé"
 
-#: ui/main_window.py:746 ui/main_window.py:1014
+#: ui/main_window.py:797 ui/main_window.py:1085
 msgid "Unmuted"
 msgstr "Son activé"
 
-#: ui/main_window.py:760
+#: ui/main_window.py:811
 #, python-brace-format
 msgid "Squelch {val}"
 msgstr ""
 
-#: ui/main_window.py:785
+#: ui/main_window.py:825
+msgid "Radio not running"
+msgstr ""
+
+#: ui/main_window.py:829
+msgid "No valid gains"
+msgstr ""
+
+#: ui/main_window.py:837
+#, python-brace-format
+msgid "Gain {g} dB"
+msgstr ""
+
+#: ui/main_window.py:857
 msgid "Squelch on"
 msgstr ""
 
-#: ui/main_window.py:789 ui/main_window.py:1066
+#: ui/main_window.py:857 ui/main_window.py:1137
 msgid "Squelch off"
 msgstr ""
 
-#: ui/main_window.py:803
+#: ui/main_window.py:871
 msgid "Monitor"
 msgstr ""
 
-#: ui/main_window.py:827
+#: ui/main_window.py:895
 msgid "Noise blanker on"
 msgstr "Atténuateur de bruit activé"
 
-#: ui/main_window.py:828
+#: ui/main_window.py:896
 msgid "Noise blanker off"
 msgstr "Atténuateur de bruit désactivé"
 
-#: ui/main_window.py:845
+#: ui/main_window.py:913
 msgid "Continuous sweep stopped."
 msgstr "Balayage en continu arrêté."
 
-#: ui/main_window.py:852
+#: ui/main_window.py:920
 msgid "Stop Sweep (Ctrl+F5)"
 msgstr "Arrêter le Balayage (Ctrl+F5)"
 
-#: ui/main_window.py:853
+#: ui/main_window.py:921
 msgid "Continuous sweep started."
 msgstr "Balayage en continu démarré."
 
-#: ui/main_window.py:892
+#: ui/main_window.py:960
 msgid "Modulation selection cancelled."
 msgstr "Sélection de la modulation annulée."
 
-#: ui/main_window.py:930
+#: ui/main_window.py:998
 #, python-brace-format
 msgid "LO {freq}"
 msgstr "LO {freq}"
 
-#: ui/main_window.py:1018
+#: ui/main_window.py:1089
 msgid "Select modulation."
 msgstr "Choisir la modulation."
 
-#: ui/main_window.py:1025
+#: ui/main_window.py:1096
 msgid "Sonification snapshot."
 msgstr "Instantané du rendu sonore."
 
-#: ui/main_window.py:1029
+#: ui/main_window.py:1100
 msgid "on"
 msgstr "activé"
 
-#: ui/main_window.py:1029
+#: ui/main_window.py:1100
 msgid "off"
 msgstr "désactivé"
 
-#: ui/main_window.py:1030
+#: ui/main_window.py:1101
 #, python-brace-format
 msgid "Demod follows cursor {state}"
 msgstr "La démodulation suit le curseur {state}"
 
-#: ui/main_window.py:1044
+#: ui/main_window.py:1115
 #, python-brace-format
 msgid "Signal {db:.1f} dBFS, {s_unit}"
 msgstr "Signal {db:.1f} dBFS, {s_unit}"
 
-#: ui/main_window.py:1064
+#: ui/main_window.py:1135
 #, python-brace-format
 msgid "CTCSS {tone:.1f} Hz"
 msgstr "CTCSS {tone:.1f} Hz"
 
-#: ui/main_window.py:1069
+#: ui/main_window.py:1140
 msgid "Squelch open"
 msgstr "Squelch ouvert"
 
-#: ui/main_window.py:1069
+#: ui/main_window.py:1140
 msgid "Squelch closed"
 msgstr "Squelch fermé"
 
-#: ui/main_window.py:1072
+#: ui/main_window.py:1143
 #, python-brace-format
 msgid "Sensitivity {s}"
 msgstr ""
 
-#: ui/main_window.py:1077
+#: ui/main_window.py:1148
 #, python-brace-format
 msgid "Offset {khz:+.1f} kHz"
 msgstr "Décalage {khz:+.1f} kHz"
 
-#: ui/main_window.py:1084 ui/main_window.py:1147
+#: ui/main_window.py:1155 ui/main_window.py:1228
 #, python-brace-format
 msgid "REC {filename}"
 msgstr ""
 
-#: ui/main_window.py:1097
+#: ui/main_window.py:1168 ui/main_window.py:1175
 msgid "Radio not running."
 msgstr "La radio n'est pas active."
 
-#: ui/main_window.py:1125
+#: ui/main_window.py:1178
+#, python-brace-format
+msgid "{db:.1f} dBFS, {s_unit}"
+msgstr ""
+
+#: ui/main_window.py:1206
 #, python-brace-format
 msgid "Recording started: {filename}"
 msgstr "Enregistrement démarré : {filename}"
 
-#: ui/main_window.py:1129
+#: ui/main_window.py:1210
 msgid "Could not start recording."
 msgstr "Impossible de démarrer l'enregistrement."
 
-#: ui/main_window.py:1136
+#: ui/main_window.py:1217
 #, python-brace-format
 msgid "Recording stopped: {filename}"
 msgstr "Enregistrement arrêté : {filename}"
 
-#: ui/main_window.py:1266
+#: ui/main_window.py:1281
+msgid "Start the radio first"
+msgstr ""
+
+#: ui/main_window.py:1350
 msgid "no map"
 msgstr ""
 
-#: ui/main_window.py:1269
+#: ui/main_window.py:1353
 #, python-brace-format
 msgid "Memory, {scope}, channel {n}, {label}"
 msgstr ""
 
-#: ui/main_window.py:1272
+#: ui/main_window.py:1356
 #, python-brace-format
 msgid "Memory, {scope}"
 msgstr ""
 
-#: ui/main_window.py:1273
+#: ui/main_window.py:1357
 #, python-brace-format
 msgid "VFO, {scene}, {freq}"
 msgstr ""
 
-#: ui/main_window.py:1305
+#: ui/main_window.py:1389
 #, python-brace-format
 msgid "Band: {name}"
 msgstr ""
 
-#: ui/main_window.py:1397
+#: ui/main_window.py:1481
 #, python-brace-format
 msgid "Remote: {name} ({host}:{port})"
 msgstr "Distant : {name} ({host}:{port})"
 
-#: ui/main_window.py:1418
+#: ui/main_window.py:1502
 msgid "User guide not found. Run 'invoke build-help' first."
 msgstr "Guide utilisateur non trouvé. Exécutez d'abord 'invoke build-help'."
 
-#: ui/main_window.py:1460
+#: ui/main_window.py:1544
 #, python-brace-format
 msgid ""
 "Could not check for updates:\n"
 "{err}"
 msgstr ""
 
-#: ui/main_window.py:1461
+#: ui/main_window.py:1545
 msgid "Check for Updates"
 msgstr ""
 
-#: ui/main_window.py:1467
+#: ui/main_window.py:1551
 msgid "You are running the latest version of AccessDR."
 msgstr ""
 
-#: ui/main_window.py:1468
+#: ui/main_window.py:1552
 msgid "Up to Date"
 msgstr ""
 
-#: ui/main_window.py:1489
+#: ui/main_window.py:1573
 msgid ""
 "Updates can only be installed in the packaged build of AccessDR. Download"
 " it from the project's releases page."
 msgstr ""
 
-#: ui/main_window.py:1491
+#: ui/main_window.py:1575
 msgid "Update"
 msgstr ""
 
-#: ui/main_window.py:1514
+#: ui/main_window.py:1598
 #, python-brace-format
 msgid "IF bandwidth {bw:.0f} kHz"
 msgstr ""
 
-#: ui/main_window.py:1541
+#: ui/main_window.py:1625
 #, python-brace-format
 msgid "SDR error: {msg}"
 msgstr "Erreur SDR: {msg}"
 
-#: ui/main_window.py:1544
+#: ui/main_window.py:1628
 #, python-brace-format
 msgid "Error: {msg}"
 msgstr "Erreur: {msg}"
@@ -996,6 +1047,7 @@ msgid "Keyboard Shortcuts — AccessDR"
 msgstr "Raccourcis clavier — AccessDR"
 
 #: ui/dialogs/audio_dialog.py:48 ui/dialogs/audio_dialog.py:110
+#: ui/panels/squelch_override.py:15
 msgid "Default"
 msgstr "Défaut"
 
@@ -1027,8 +1079,8 @@ msgstr ""
 msgid "(default)"
 msgstr ""
 
-#: ui/dialogs/mode_settings_dialog.py:28 ui/panels/channels_panel.py:408
-#: ui/panels/scenes_panel.py:299
+#: ui/dialogs/mode_settings_dialog.py:28 ui/panels/channels_panel.py:418
+#: ui/panels/scenes_panel.py:307
 #, python-brace-format
 msgid "{mode} settings"
 msgstr ""
@@ -1037,9 +1089,9 @@ msgstr ""
 msgid "Leave as “(default)” to use the built-in default."
 msgstr ""
 
-#: ui/dialogs/mode_settings_dialog.py:86
+#: ui/dialogs/mode_settings_dialog.py:86 ui/panels/squelch_override.py:15
 msgid "On"
-msgstr ""
+msgstr "Activé"
 
 #: ui/dialogs/mode_settings_dialog.py:117
 #, python-brace-format
@@ -1104,43 +1156,43 @@ msgstr "Taille du tampon IQ:"
 msgid "IF Bandwidth:"
 msgstr "Largeur de bande IF:"
 
-#: ui/dialogs/rf_dialog.py:161
+#: ui/dialogs/rf_dialog.py:164
 msgid "Direct Sampling:"
 msgstr ""
 
-#: ui/dialogs/rf_dialog.py:176
+#: ui/dialogs/rf_dialog.py:179
 msgid "Upconverter LO (MHz, 0 = none):"
 msgstr ""
 
-#: ui/dialogs/rf_dialog.py:187
+#: ui/dialogs/rf_dialog.py:190
 msgid "PPM Correction:"
 msgstr "Correction PPM:"
 
-#: ui/dialogs/rf_dialog.py:196
+#: ui/dialogs/rf_dialog.py:199
 msgid "Offset Tuning (remove DC spike)"
 msgstr "Réglage par décalage (suppression du pic de courant continu)"
 
-#: ui/dialogs/rf_dialog.py:204
+#: ui/dialogs/rf_dialog.py:207
 msgid "Disable tuner dithering (cleaner CW/SSB/digital)"
 msgstr ""
 
-#: ui/dialogs/rf_dialog.py:212
+#: ui/dialogs/rf_dialog.py:215
 msgid "Bias Tee (powers antenna via coax)"
 msgstr "Bias Tee (Alimentation de l'antenne via coaxial)"
 
-#: ui/dialogs/rf_dialog.py:222
+#: ui/dialogs/rf_dialog.py:225
 msgid "Bias Tee GPIO pin:"
 msgstr ""
 
-#: ui/dialogs/rf_dialog.py:232
+#: ui/dialogs/rf_dialog.py:235
 msgid "Noise Blanker"
 msgstr "Réducteur de bruit"
 
-#: ui/dialogs/rf_dialog.py:238
+#: ui/dialogs/rf_dialog.py:241
 msgid "NB Threshold:"
 msgstr "Seuil NB:"
 
-#: ui/dialogs/rf_dialog.py:281
+#: ui/dialogs/rf_dialog.py:284
 msgid ""
 "Bias Tee supplies 4.5 V DC through the antenna connector.\n"
 "\n"
@@ -1161,11 +1213,11 @@ msgstr ""
 "\n"
 "Activer le Bias Tee ?"
 
-#: ui/dialogs/rf_dialog.py:288
+#: ui/dialogs/rf_dialog.py:291
 msgid "Bias Tee — Danger"
 msgstr "Bias Tee — Danger"
 
-#: ui/dialogs/rtl_tcp_dialog.py:42 ui/panels/scenes_panel.py:87
+#: ui/dialogs/rtl_tcp_dialog.py:42 ui/panels/scenes_panel.py:90
 msgid "Name:"
 msgstr "Nom :"
 
@@ -1253,7 +1305,7 @@ msgstr ""
 msgid "Scan"
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:75 ui/panels/scenes_panel.py:77
+#: ui/dialogs/scanner_dialog.py:75 ui/panels/scenes_panel.py:80
 msgid "Band"
 msgstr ""
 
@@ -1266,125 +1318,137 @@ msgid "Band:"
 msgstr ""
 
 #: ui/dialogs/scanner_dialog.py:97
-msgid "Channel map:"
+msgid "Min freq (MHz):"
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:104
+msgid "Max freq (MHz):"
 msgstr ""
 
 #: ui/dialogs/scanner_dialog.py:114
+msgid "Channel map:"
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:131
 msgid "Start Scan"
 msgstr "Démarrer le balayage"
 
-#: ui/dialogs/scanner_dialog.py:115
+#: ui/dialogs/scanner_dialog.py:132
 msgid "Hold (H)"
 msgstr "Maintenir (H)"
 
-#: ui/dialogs/scanner_dialog.py:116
+#: ui/dialogs/scanner_dialog.py:133
 msgid "Skip (K)"
 msgstr "Sauter (K)"
 
-#: ui/dialogs/scanner_dialog.py:117
+#: ui/dialogs/scanner_dialog.py:134
 msgid "Stop (Esc)"
 msgstr "Stop (Échap)"
 
-#: ui/dialogs/scanner_dialog.py:123
+#: ui/dialogs/scanner_dialog.py:140
 msgid "Results"
 msgstr "Résultats"
 
-#: ui/dialogs/scanner_dialog.py:130 ui/panels/channels_panel.py:83
+#: ui/dialogs/scanner_dialog.py:147 ui/panels/channels_panel.py:86
 msgid "Frequency"
 msgstr "Fréquence"
 
-#: ui/dialogs/scanner_dialog.py:131 ui/panels/channels_panel.py:89
+#: ui/dialogs/scanner_dialog.py:148 ui/panels/channels_panel.py:92
 msgid "Channel"
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:132
+#: ui/dialogs/scanner_dialog.py:149
 msgid "Strength (dBm)"
 msgstr "Force (dBm)"
 
-#: ui/dialogs/scanner_dialog.py:135
+#: ui/dialogs/scanner_dialog.py:152
 msgid "Clear Results"
 msgstr "Effacer les résultats"
 
-#: ui/dialogs/scanner_dialog.py:141
+#: ui/dialogs/scanner_dialog.py:158
 msgid "Idle"
 msgstr "Inactif"
 
-#: ui/dialogs/scanner_dialog.py:185
+#: ui/dialogs/scanner_dialog.py:221
 msgid "No scannable bands. Define a bounded band first."
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:189
+#: ui/dialogs/scanner_dialog.py:226
 #, python-brace-format
 msgid "{start} to {stop}, step {step} kHz, {mode}"
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:199
-msgid "No channel maps."
-msgstr ""
-
-#: ui/dialogs/scanner_dialog.py:204
-#, python-brace-format
-msgid "{count} channel."
-msgstr ""
-
-#: ui/dialogs/scanner_dialog.py:216 ui/panels/scenes_panel.py:344
-#: ui/panels/scenes_panel.py:352
-msgid "No band selected."
-msgstr ""
-
-#: ui/dialogs/scanner_dialog.py:220
-#, python-brace-format
-msgid "Scanning band {name}…"
-msgstr ""
-
-#: ui/dialogs/scanner_dialog.py:223
-#, python-brace-format
-msgid "Scanning band {name}, {start} to {stop}."
-msgstr ""
-
-#: ui/dialogs/scanner_dialog.py:232
-msgid "No channel map selected."
-msgstr ""
-
 #: ui/dialogs/scanner_dialog.py:236
-msgid "This channel map is empty."
+msgid "No channel maps."
 msgstr ""
 
 #: ui/dialogs/scanner_dialog.py:241
 #, python-brace-format
+msgid "{count} channel."
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:253 ui/panels/scenes_panel.py:353
+#: ui/panels/scenes_panel.py:361
+msgid "No band selected."
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:258
+msgid "Min frequency must be less than max."
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:261
+#, python-brace-format
+msgid "Scanning band {name}…"
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:264
+#, python-brace-format
+msgid "Scanning band {name}, {start} to {stop}."
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:273
+msgid "No channel map selected."
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:277
+msgid "This channel map is empty."
+msgstr ""
+
+#: ui/dialogs/scanner_dialog.py:282
+#, python-brace-format
 msgid "CH{n} {label}"
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:244
+#: ui/dialogs/scanner_dialog.py:285
 #, python-brace-format
 msgid "Scanning map {name}…"
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:247
+#: ui/dialogs/scanner_dialog.py:288
 #, python-brace-format
 msgid "Scanning channel map {name}, {count} channels."
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:255
+#: ui/dialogs/scanner_dialog.py:296
 msgid "Scan stopped."
 msgstr "Balayage arrêté."
 
-#: ui/dialogs/scanner_dialog.py:269
+#: ui/dialogs/scanner_dialog.py:310
 #, python-brace-format
 msgid "Signal on {label}, {freq}, {db:.0f} dBm."
 msgstr ""
 
-#: ui/dialogs/scanner_dialog.py:276
+#: ui/dialogs/scanner_dialog.py:317
 #, python-brace-format
 msgid "Signal found at {freq}, {db:.0f} dBm."
 msgstr "Signal trouvé sur {freq}, {db:.0f} dBm."
 
-#: ui/dialogs/scanner_dialog.py:285
+#: ui/dialogs/scanner_dialog.py:326
 #, python-brace-format
 msgid "Complete — {count} signal found."
 msgstr "Terminé — {count} signaux trouvés."
 
-#: ui/dialogs/scanner_dialog.py:292
+#: ui/dialogs/scanner_dialog.py:333
 #, python-brace-format
 msgid "Scan complete. {count} signal found."
 msgstr "Balayage terminé. {count} signaux trouvés."
@@ -1539,266 +1603,266 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: ui/panels/channels_panel.py:62
+#: ui/panels/channels_panel.py:65
 msgid "Channel Map"
 msgstr ""
 
-#: ui/panels/channels_panel.py:66
+#: ui/panels/channels_panel.py:69
 msgid "New Map"
 msgstr ""
 
-#: ui/panels/channels_panel.py:67
+#: ui/panels/channels_panel.py:70
 msgid "Delete Map"
 msgstr ""
 
-#: ui/panels/channels_panel.py:81
+#: ui/panels/channels_panel.py:84
 msgid "Ch"
 msgstr ""
 
-#: ui/panels/channels_panel.py:82
+#: ui/panels/channels_panel.py:85
 msgid "Label"
 msgstr "Étiquette"
 
-#: ui/panels/channels_panel.py:84
+#: ui/panels/channels_panel.py:87
 msgid "Modulation"
 msgstr ""
 
-#: ui/panels/channels_panel.py:85
+#: ui/panels/channels_panel.py:88
 msgid "Bandwidth"
 msgstr ""
 
-#: ui/panels/channels_panel.py:94
+#: ui/panels/channels_panel.py:97
 msgid "Number:"
 msgstr ""
 
-#: ui/panels/channels_panel.py:98
+#: ui/panels/channels_panel.py:101
 msgid "Label:"
 msgstr "Étiquette:"
 
-#: ui/panels/channels_panel.py:103
+#: ui/panels/channels_panel.py:106
 msgid "Frequency (MHz or kHz):"
 msgstr "Fréquence (MHz ou kHz):"
 
-#: ui/panels/channels_panel.py:124
+#: ui/panels/channels_panel.py:127
 msgid "Squelch sensitivity (0–10, optional):"
 msgstr ""
 
-#: ui/panels/channels_panel.py:131
+#: ui/panels/channels_panel.py:138
 msgid "Save Channel"
 msgstr ""
 
-#: ui/panels/channels_panel.py:132 ui/panels/scenes_panel.py:146
+#: ui/panels/channels_panel.py:139 ui/panels/scenes_panel.py:152
 msgid "Store Current VFO"
 msgstr ""
 
-#: ui/panels/channels_panel.py:142
+#: ui/panels/channels_panel.py:149
 msgid "Load Selected"
 msgstr "Charger l'élément sélectionné"
 
-#: ui/panels/channels_panel.py:143
+#: ui/panels/channels_panel.py:150
 msgid "Move Up"
 msgstr ""
 
-#: ui/panels/channels_panel.py:144
+#: ui/panels/channels_panel.py:151
 msgid "Move Down"
 msgstr ""
 
-#: ui/panels/channels_panel.py:145 ui/panels/scenes_panel.py:157
+#: ui/panels/channels_panel.py:152 ui/panels/scenes_panel.py:163
 msgid "Delete Selected"
 msgstr "Effacer l'élément sélectionné"
 
-#: ui/panels/channels_panel.py:146 ui/panels/scenes_panel.py:158
+#: ui/panels/channels_panel.py:153 ui/panels/scenes_panel.py:164
 msgid "Import…"
 msgstr ""
 
-#: ui/panels/channels_panel.py:147 ui/panels/scenes_panel.py:159
+#: ui/panels/channels_panel.py:154 ui/panels/scenes_panel.py:165
 msgid "Export…"
 msgstr ""
 
-#: ui/panels/channels_panel.py:225
+#: ui/panels/channels_panel.py:232
 #, python-brace-format
 msgid "Map {name}"
 msgstr ""
 
-#: ui/panels/channels_panel.py:228
+#: ui/panels/channels_panel.py:235
 msgid "Map name:"
 msgstr ""
 
-#: ui/panels/channels_panel.py:228
+#: ui/panels/channels_panel.py:235
 msgid "New Channel Map"
 msgstr ""
 
-#: ui/panels/channels_panel.py:237
+#: ui/panels/channels_panel.py:244
 #, python-brace-format
 msgid "Map {name} created."
 msgstr ""
 
-#: ui/panels/channels_panel.py:242
+#: ui/panels/channels_panel.py:249
 msgid "Cannot delete the last map."
 msgstr ""
 
-#: ui/panels/channels_panel.py:251
+#: ui/panels/channels_panel.py:258
 #, python-brace-format
 msgid "Map {name} deleted."
 msgstr ""
 
-#: ui/panels/channels_panel.py:293
+#: ui/panels/channels_panel.py:301
 msgid "Please enter a label."
 msgstr "Veuillez saisir une étiquette."
 
-#: ui/panels/channels_panel.py:307
+#: ui/panels/channels_panel.py:315
 msgid "Invalid squelch sensitivity."
 msgstr ""
 
-#: ui/panels/channels_panel.py:326
+#: ui/panels/channels_panel.py:335
 #, python-brace-format
 msgid "Saved channel {n}, {label}."
 msgstr ""
 
-#: ui/panels/channels_panel.py:346
+#: ui/panels/channels_panel.py:356
 #, python-brace-format
 msgid "Storing {freq} to channel {n}. Enter a label and save."
 msgstr ""
 
-#: ui/panels/channels_panel.py:354 ui/panels/channels_panel.py:363
-#: ui/panels/channels_panel.py:381
+#: ui/panels/channels_panel.py:364 ui/panels/channels_panel.py:373
+#: ui/panels/channels_panel.py:391
 msgid "No channel selected."
 msgstr ""
 
-#: ui/panels/channels_panel.py:368
+#: ui/panels/channels_panel.py:378
 #, python-brace-format
 msgid "Deleted channel {n}."
 msgstr ""
 
-#: ui/panels/channels_panel.py:387
+#: ui/panels/channels_panel.py:397
 msgid "Already at the edge."
 msgstr ""
 
-#: ui/panels/channels_panel.py:394
+#: ui/panels/channels_panel.py:404
 #, python-brace-format
 msgid "Channel {n}."
 msgstr ""
 
-#: ui/panels/channels_panel.py:403 ui/panels/scenes_panel.py:294
+#: ui/panels/channels_panel.py:413 ui/panels/scenes_panel.py:302
 #, python-brace-format
 msgid "No settings for {mode}."
 msgstr ""
 
-#: ui/panels/channels_panel.py:413
+#: ui/panels/channels_panel.py:423
 msgid "Modulation settings updated. Save the channel to apply."
 msgstr ""
 
-#: ui/panels/channels_panel.py:425
+#: ui/panels/channels_panel.py:435
 msgid "Export channel map"
 msgstr ""
 
-#: ui/panels/channels_panel.py:438
+#: ui/panels/channels_panel.py:448
 msgid "Map exported."
 msgstr ""
 
-#: ui/panels/channels_panel.py:440 ui/panels/scenes_panel.py:375
+#: ui/panels/channels_panel.py:450 ui/panels/scenes_panel.py:384
 #, python-brace-format
 msgid "Export failed: {err}"
 msgstr ""
 
-#: ui/panels/channels_panel.py:444
+#: ui/panels/channels_panel.py:454
 msgid "Import channel map"
 msgstr ""
 
-#: ui/panels/channels_panel.py:454
+#: ui/panels/channels_panel.py:464
 msgid "Imported"
 msgstr ""
 
-#: ui/panels/channels_panel.py:458 ui/panels/scenes_panel.py:390
+#: ui/panels/channels_panel.py:468 ui/panels/scenes_panel.py:399
 #, python-brace-format
 msgid "Import failed: {err}"
 msgstr ""
 
-#: ui/panels/channels_panel.py:465
+#: ui/panels/channels_panel.py:475
 #, python-brace-format
 msgid "Map {name} imported."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:91
+#: ui/panels/scenes_panel.py:94
 msgid "Group:"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:95
+#: ui/panels/scenes_panel.py:98
 msgid "Band start (MHz, blank = unbounded):"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:99
+#: ui/panels/scenes_panel.py:102
 msgid "Band end (MHz, blank = unbounded):"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:118
+#: ui/panels/scenes_panel.py:121
 msgid "Tuning step:"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:121
+#: ui/panels/scenes_panel.py:124
 msgid "Follow tuning step"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:127
+#: ui/panels/scenes_panel.py:130
 msgid "Default frequency (MHz, optional):"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:134
+#: ui/panels/scenes_panel.py:137
 msgid "Advanced (optional)"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:138
+#: ui/panels/scenes_panel.py:141
 msgid "Squelch sensitivity (0–10):"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:145
+#: ui/panels/scenes_panel.py:151
 msgid "Save Band"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:156
+#: ui/panels/scenes_panel.py:162
 msgid "Apply Selected"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:256
+#: ui/panels/scenes_panel.py:263
 msgid "Please enter a band name."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:280
+#: ui/panels/scenes_panel.py:288
 msgid "Invalid numeric value."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:304
+#: ui/panels/scenes_panel.py:312
 msgid "Modulation settings updated. Save the band to apply."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:319
+#: ui/panels/scenes_panel.py:327
 #, python-brace-format
 msgid "Saved band {name}."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:336
+#: ui/panels/scenes_panel.py:345
 #, python-brace-format
 msgid "Storing {freq} as a band. Enter a name and edges, then save."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:357
+#: ui/panels/scenes_panel.py:366
 #, python-brace-format
 msgid "Deleted band {name}."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:365
+#: ui/panels/scenes_panel.py:374
 msgid "Export band plan"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:373
+#: ui/panels/scenes_panel.py:382
 msgid "Band plan exported."
 msgstr ""
 
-#: ui/panels/scenes_panel.py:379
+#: ui/panels/scenes_panel.py:388
 msgid "Import band plan"
 msgstr ""
 
-#: ui/panels/scenes_panel.py:398
+#: ui/panels/scenes_panel.py:407
 msgid "Band plan imported."
 msgstr ""
 

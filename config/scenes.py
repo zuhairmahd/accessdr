@@ -42,6 +42,7 @@ class Scene:
     wfm_hiblend_enabled: Optional[bool] = None
     wfm_rds_enabled: Optional[bool] = None
     squelch_sensitivity: Optional[int] = None  # 0–10; None = keep global
+    squelch_enabled: Optional[bool] = None  # True/False override; None = keep global
     # Service category, used to group bands in the Bands tree.
     group: str = ""
 
@@ -109,12 +110,31 @@ class SceneStore:
             with open(path, "r", encoding="utf-8") as fh:
                 data = json.load(fh)
             self.scenes = [Scene(**item) for item in data]
+            self._migrate_squelch_enabled(data)
             self._merge_new_defaults()
         except FileNotFoundError:
             self.scenes = default_scenes()
         except (json.JSONDecodeError, TypeError, KeyError) as exc:
             print(f"[scenes] Could not load {path}: {exc}")
             self.scenes = default_scenes()
+
+    def _migrate_squelch_enabled(self, data: list) -> None:
+        """Give pre-existing default bands their shipped squelch on/off.
+
+        ``squelch_enabled`` was added after users already had a saved band
+        plan, and :meth:`_merge_new_defaults` only adds *missing* bands, so
+        an existing "AM Radio" would never get its squelch-off default.
+
+        A band saved before the field existed has no ``squelch_enabled`` key
+        at all, while every later save writes the key (``null`` for
+        "Default").  So the migration applies only where the key is absent:
+        it never overrides a choice the user made afterwards, and it needs
+        no format change that older app versions couldn't read.
+        """
+        shipped = {d.name: d.squelch_enabled for d in default_scenes()}
+        for scene, item in zip(self.scenes, data):
+            if "squelch_enabled" not in item and scene.name in shipped:
+                scene.squelch_enabled = shipped[scene.name]
 
     def _merge_new_defaults(self) -> None:
         """Append default bands whose names aren't already in the plan."""

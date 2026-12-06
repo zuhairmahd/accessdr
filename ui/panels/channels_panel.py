@@ -17,6 +17,9 @@ from accessibility import speech
 from config.channels import Channel, ChannelMap, ChannelMapStore
 from config.modes import BW_OPTIONS, MODES
 from ui.formatting import fmt_freq, parse_freq
+from ui.panels.squelch_override import (
+    get_squelch_choice, make_squelch_choice, set_squelch_choice,
+)
 
 
 def bw_label(mode: str, value: int) -> str:
@@ -124,6 +127,10 @@ class ChannelsPanel(wx.Panel):
         grid.Add(wx.StaticText(self, label=_("Squelch sensitivity (0–10, optional):")), 0, wx.ALIGN_CENTER_VERTICAL)
         self._squelch_ctrl = wx.TextCtrl(self, name="Channel squelch sensitivity")
         grid.Add(self._squelch_ctrl, 0)
+
+        grid.Add(wx.StaticText(self, label=_("Squelch:")), 0, wx.ALIGN_CENTER_VERTICAL)
+        self._sq_enabled_ctrl = make_squelch_choice(self, "Channel squelch on or off")
+        grid.Add(self._sq_enabled_ctrl, 0)
 
         form_sizer.Add(grid, 0, wx.EXPAND | wx.ALL, 6)
 
@@ -281,6 +288,7 @@ class ChannelsPanel(wx.Panel):
         self._mode_ctrl.SetStringSelection(ch.mode)
         self._refresh_bw_choices(ch.mode, ch.bandwidth)
         self._squelch_ctrl.SetValue("" if ch.squelch_sensitivity is None else str(ch.squelch_sensitivity))
+        set_squelch_choice(self._sq_enabled_ctrl, ch.squelch_enabled)
         self._pending_overrides = {k: getattr(ch, k) for k in self._OVERRIDE_KEYS}
         self._update_ms_btn()
 
@@ -317,6 +325,7 @@ class ChannelsPanel(wx.Panel):
             existing.mode = mode
             existing.bandwidth = bandwidth
         existing.squelch_sensitivity = squelch_sensitivity
+        existing.squelch_enabled = get_squelch_choice(self._sq_enabled_ctrl)
         # Carry the modulation overrides edited via the Settings… button.
         for key, val in self._pending_overrides.items():
             setattr(existing, key, val)
@@ -339,6 +348,7 @@ class ChannelsPanel(wx.Panel):
             self._mode_ctrl.SetStringSelection(mode)
         self._refresh_bw_choices(mode, bandwidth)
         self._squelch_ctrl.SetValue("")
+        set_squelch_choice(self._sq_enabled_ctrl, None)
         self._pending_overrides = {}
         self._update_ms_btn()
         self._label_ctrl.SetFocus()

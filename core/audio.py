@@ -327,7 +327,10 @@ class AudioOutput:
         self.current_mode: str = "WFM"        # current demodulation mode
 
         # Squelch gate state (smooth open/close with hang time)
-        self._sq_open: bool = False
+        self._sq_open: bool = False      # audible gate (forced open when squelch disabled)
+        # Signal-detect decision, evaluated even when squelch is disabled so
+        # the scanner can still tell active from empty frequencies.
+        self._sq_detect: bool = False
         self._sq_gain: float = 0.0       # current gate gain (0 = muted, 1 = open)
         self._sq_hang_remaining: int = 0  # samples left on the hang timer
 
@@ -342,6 +345,23 @@ class AudioOutput:
         self._lock = threading.Lock()
         self.audio_underruns: int = 0    # callback couldn't fill buffer
         self.audio_overruns: int = 0     # write() dropped (queue full)
+
+    def reset_squelch_metrics(self) -> None:
+        """Put the squelch inputs into a *closed* state for the current mode.
+
+        Called when the radio starts or the modulation changes, before the
+        DSP has produced its first measurement.  Without this the stale
+        defaults (``noise_db`` 0 dB vs threshold −80 dB) read as "signal
+        present" for AM/SSB and open the gate on noise for the first chunk.
+        """
+        if self.current_mode in ("WFM", "NFM"):
+            self.noise_db = float("inf")     # FM: high noise = closed
+        else:
+            self.noise_db = float("-inf")    # AM/SSB/CW: low metric = closed
+        self.auto_squelch_threshold = 0.0
+        self._sq_open = False
+        self._sq_detect = False
+        self._sq_hang_remaining = 0
 
     def _squelch_hang_samples(self) -> int:
         """Hang-time tail length in samples (clamped to >= 0).
@@ -507,29 +527,28 @@ class AudioOutput:
         #   FM (WFM/NFM): above-audio noise power (lower = stronger signal)
         #   AM/DSB: carrier-to-noise ratio (higher = stronger signal)
         #   SSB/CW: adaptive RSSI floor (higher = stronger signal)
-        # When squelch is disabled, the gate is always open.
-        if not self.squelch_enabled:
-            self._sq_open = True
+        # The detect decision is always evaluated (the scanner reads it);
+        # when squelch is disabled the audible gate is simply held open.
+        if self.current_mode in ("WFM", "NFM"):
+            # FM carrier squelch: low noise = signal present (open).
+            signal_present = self.noise_db < self.auto_squelch_threshold
+            signal_absent = self.noise_db > (
+                self.auto_squelch_threshold + self.squelch_hysteresis_db
+            )
         else:
-            if self.current_mode in ("WFM", "NFM"):
-                # FM carrier squelch: low noise = signal present (open).
-                signal_present = self.noise_db < self.auto_squelch_threshold
-                signal_absent = self.noise_db > (
-                    self.auto_squelch_threshold + self.squelch_hysteresis_db
-                )
-            else:
-                # AM/DSB/SSB/CW: higher metric = stronger signal.
-                signal_present = self.noise_db >= self.auto_squelch_threshold
-                signal_absent = self.noise_db < (
-                    self.auto_squelch_threshold - self.squelch_hysteresis_db
-                )
-            if signal_present:
-                self._sq_open = True
-                self._sq_hang_remaining = self._squelch_hang_samples()
-            elif self._sq_open and signal_absent:
-                self._sq_hang_remaining -= frames
-                if self._sq_hang_remaining <= 0:
-                    self._sq_open = False
+            # AM/DSB/SSB/CW: higher metric = stronger signal.
+            signal_present = self.noise_db >= self.auto_squelch_threshold
+            signal_absent = self.noise_db < (
+                self.auto_squelch_threshold - self.squelch_hysteresis_db
+            )
+        if signal_present:
+            self._sq_detect = True
+            self._sq_hang_remaining = self._squelch_hang_samples()
+        elif self._sq_detect and signal_absent:
+            self._sq_hang_remaining -= frames
+            if self._sq_hang_remaining <= 0:
+                self._sq_detect = False
+        self._sq_open = True if not self.squelch_enabled else self._sq_detect
         sq_target = 1.0 if self._sq_open else 0.0
         if abs(self._sq_gain - sq_target) > 1e-4:
             # Fast attack (~5 ms) when opening, snappy release (~20 ms).

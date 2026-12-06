@@ -31,7 +31,7 @@ from config.locale_utils import detect_deemphasis_tau
 from .ctcss import CTCSSDetector
 from .filters import Resampler, make_lowpass_iir, make_bandpass_iir, deemphasis_filter
 from .rds import RDSDecoder
-from .squelch_metric import AMCarrierMetric, FMNoiseMetric
+from .squelch_metric import AMChannelSNR, FMNoiseMetric
 
 logger = logging.getLogger(__name__)
 
@@ -512,20 +512,21 @@ class AMDemodulator(Demodulator):
         self._zi_dc = sp_signal.lfilter_zi(self._dc_b, self._dc_a) * 0.0
         # Smoothed carrier amplitude for AM AGC (0 = not yet seeded).
         self._carrier_level: float = 0.0
-        # Carrier-to-noise squelch metric
-        self._cnr_metric = AMCarrierMetric()
+        # In-channel SNR squelch metric (measured on unfiltered baseband)
+        self._cnr_metric = AMChannelSNR(baseband_rate, self._CHANNEL_BW)
 
     @property
     def cnr_db(self) -> float:
-        """Carrier-to-noise ratio (dB) — higher = stronger AM signal."""
-        return self._cnr_metric._smooth_db
+        """In-channel SNR (dB above the noise floor) — higher = stronger AM signal."""
+        return self._cnr_metric.value_db
 
     def process(self, iq: np.ndarray) -> np.ndarray:
+        # Squelch metric needs the spectrum around the channel, so measure
+        # before the channel filter removes it.
+        self._cnr_metric.process(iq)
+
         iq = self._channel_filter(iq)
         envelope = np.abs(iq).astype(np.float64)
-
-        # Carrier squelch: measure CNR on channel-filtered envelope
-        self._cnr_metric.process(envelope)
 
         # AM AGC: the raw envelope scales with RF level, so without this the
         # audio level swings with signal strength and is far quieter than the

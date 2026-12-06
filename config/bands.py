@@ -4,8 +4,9 @@ config/bands.py — Frequency band definitions (the default band plan).
 Each entry maps a human-readable name to a full band spec:
 ``(min_freq_hz, max_freq_hz, mode, bandwidth_hz, step_hz, group)`` with an
 optional trailing dict of per-mode overrides
-(``nfm_deviation`` / ``wfm_deemphasis`` / ``squelch``), e.g. PMR446's narrow
-2.5 kHz deviation.
+(``nfm_deviation`` / ``wfm_deemphasis`` / ``squelch_enabled`` …), e.g. PMR446's
+narrow 2.5 kHz deviation.  Broadcast AM/shortwave bands ship with squelch off:
+a broadcast station is a continuous carrier, so squelch can only mute it.
 
 ``group`` is the service category used to build the Bands tree
 (see :data:`GROUP_ORDER`). Defining bandwidth/step/overrides per band
@@ -36,30 +37,32 @@ _SW = N_("Shortwave")
 _HAM = N_("Amateur")
 _AM = N_("Aircraft / Marine")
 _CB = N_("PMR / CB")
+# Squelch off by default: continuous broadcast carriers.
+_NO_SQ = {"squelch_enabled": False}
 _OT = N_("Weather / Other")
 
 BANDS: Dict[str, BandEntry] = {
     # --- MW ---
-    N_("AM Radio"):   (   530_000,   1_710_000, "AM",  10_000,   9_000, _BC),
+    N_("AM Radio"):   (   530_000,   1_710_000, "AM",  10_000,   9_000, _BC, _NO_SQ),
     # --- HF: ham + shortwave broadcast, ascending by frequency ---
     N_("160m Ham"):   (  1_800_000,   2_000_000, "LSB",  2_700,   1_000, _HAM),
-    N_("90m SW"):     (  3_200_000,   3_400_000, "AM",   6_000,   5_000, _SW),
+    N_("90m SW"):     (  3_200_000,   3_400_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
     N_("80m Ham"):    (  3_500_000,   4_000_000, "LSB",  2_700,   1_000, _HAM),
-    N_("75m SW"):     (  3_900_000,   4_000_000, "AM",   6_000,   5_000, _SW),
-    N_("60m SW"):     (  4_750_000,   5_060_000, "AM",   6_000,   5_000, _SW),
-    N_("49m SW"):     (  5_900_000,   6_200_000, "AM",   6_000,   5_000, _SW),
+    N_("75m SW"):     (  3_900_000,   4_000_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
+    N_("60m SW"):     (  4_750_000,   5_060_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
+    N_("49m SW"):     (  5_900_000,   6_200_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
     N_("40m Ham"):    (  7_000_000,   7_300_000, "LSB",  2_700,   1_000, _HAM),
-    N_("41m SW"):     (  7_200_000,   7_450_000, "AM",   6_000,   5_000, _SW),
-    N_("31m SW"):     (  9_400_000,   9_900_000, "AM",   6_000,   5_000, _SW),
+    N_("41m SW"):     (  7_200_000,   7_450_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
+    N_("31m SW"):     (  9_400_000,   9_900_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
     N_("30m Ham"):    ( 10_100_000,  10_150_000, "CW",     500,     100, _HAM),
-    N_("25m SW"):     ( 11_600_000,  12_100_000, "AM",   6_000,   5_000, _SW),
-    N_("22m SW"):     ( 13_570_000,  13_870_000, "AM",   6_000,   5_000, _SW),
+    N_("25m SW"):     ( 11_600_000,  12_100_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
+    N_("22m SW"):     ( 13_570_000,  13_870_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
     N_("20m Ham"):    ( 14_000_000,  14_350_000, "USB",  2_700,   1_000, _HAM),
-    N_("19m SW"):     ( 15_100_000,  15_830_000, "AM",   6_000,   5_000, _SW),
-    N_("16m SW"):     ( 17_480_000,  17_900_000, "AM",   6_000,   5_000, _SW),
+    N_("19m SW"):     ( 15_100_000,  15_830_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
+    N_("16m SW"):     ( 17_480_000,  17_900_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
     N_("17m Ham"):    ( 18_068_000,  18_168_000, "USB",  2_700,   1_000, _HAM),
     N_("15m Ham"):    ( 21_000_000,  21_450_000, "USB",  2_700,   1_000, _HAM),
-    N_("13m SW"):     ( 21_450_000,  21_850_000, "AM",   6_000,   5_000, _SW),
+    N_("13m SW"):     ( 21_450_000,  21_850_000, "AM",   6_000,   5_000, _SW, _NO_SQ),
     N_("12m Ham"):    ( 24_890_000,  24_990_000, "USB",  2_700,   1_000, _HAM),
     N_("CB 27m"):     ( 26_965_000,  27_405_000, "AM",   6_000,  10_000, _CB),
     N_("10m Ham"):    ( 28_000_000,  29_700_000, "USB",  2_700,   1_000, _HAM),
