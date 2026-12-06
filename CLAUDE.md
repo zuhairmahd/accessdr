@@ -81,7 +81,8 @@ The main window is a `wx.Notebook` with two tabs, **VFO** and **Channels**; the 
 ### Squelch metrics (`core/dsp/squelch_metric.py`)
 
 - AM uses `AMChannelSNR` (in-channel power against a median-PSD noise floor, on *unfiltered* baseband) with a **fixed** threshold from sensitivity (`AMSnrThreshold`). Don't reintroduce a threshold that learns from the signal: the old one learned the station as "noise" and closed after about 1 s.
-- `DSPPipeline` holds the AM squelch closed after radio start or modulation change until the RF level settles (`SETTLE_*`). It does **not** do this on retune, because the scanner dwells only 0.3 s per step.
+- `DSPPipeline` holds the AM squelch closed after radio start or modulation change until the RF level settles (`SETTLE_*`). It does **not** do this on retune — a retune ends any settle in progress and stops it re-arming — because the scanner dwells only 0.3 s per step.
+- Known limitation: the per-chunk mean DC removal also removes an *unmodulated* AM carrier within a few Hz of the tuned frequency, so squelch/scanner can miss a centred carrier during silent passages. A slow DC tracker was tried and rejected (hardware DC steps leak and open the squelch on noise); the real fix is offset tuning.
 
 ## pyrtlsdr quirks (critical)
 

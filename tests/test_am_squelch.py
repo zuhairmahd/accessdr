@@ -23,10 +23,16 @@ CHUNK = 65_536
 BB_RATE = 240_000
 
 
-def _am_iq(n: int, start: int, amp: float, depth: float, rng) -> np.ndarray:
-    """Synthetic AM (1 kHz tone) at DC + complex noise, as uint8-scaled IQ."""
+def _am_iq(n: int, start: int, amp: float, depth: float, rng,
+           carrier_hz: float = 0.0) -> np.ndarray:
+    """Synthetic AM (1 kHz tone) near DC + complex noise, as uint8-scaled IQ.
+
+    *carrier_hz* offsets the carrier from the tuned frequency (tuning error).
+    """
     t = (np.arange(n) + start) / FS
     sig = amp * (1.0 + depth * np.sin(2 * np.pi * 1000.0 * t))
+    if carrier_hz:
+        sig = sig * np.exp(2j * np.pi * carrier_hz * t)
     noise = 0.02 * (rng.standard_normal(n) + 1j * rng.standard_normal(n))
     return (sig + noise).astype(np.complex64)
 
@@ -88,7 +94,8 @@ class TestAMChannelSNR:
 # ---------------------------------------------------------------------------
 
 def _run_chain(amp, seconds: float, squelch_enabled: bool = True,
-               retune_at: float | None = None):
+               retune_at: float | None = None, depth: float = 0.6,
+               carrier_hz: float = 0.0):
     """Feed synthetic AM through the real pipeline + squelch gate.
 
     *amp* is a float or a callable ``amp(t_seconds)``.  When *retune_at* is
@@ -125,7 +132,7 @@ def _run_chain(amp, seconds: float, squelch_enabled: bool = True,
             audio._sq_detect = False          # as RadioController.set_frequency
         a = amp_at(t)
         if a > 0:
-            iq = _am_iq(CHUNK, k * CHUNK, a, 0.6, rng)
+            iq = _am_iq(CHUNK, k * CHUNK, a, depth, rng, carrier_hz)
         else:
             iq = (0.02 * (rng.standard_normal(CHUNK) + 1j * rng.standard_normal(CHUNK))).astype(np.complex64)
         pipe.process(iq)
@@ -220,3 +227,40 @@ def test_late_gain_step_after_a_steady_patch_rearms_settle():
         return 0.0                        # then empty frequency
     timeline = _run_chain(amp=amp, seconds=2.0)
     assert not any(open_ for _t, open_, _d in timeline)
+
+
+def test_early_retune_onto_a_varying_station_is_detected_within_dwell():
+    """A retune during the start-up window must not re-arm the settle.
+
+    Settle ends on noise (~0.6 s), then the scanner retunes onto a strong
+    station whose RF level keeps moving (fading); it must be detected within
+    the scanner dwell, not held closed until SETTLE_MAX_S.
+    """
+    import math
+    from core.scanner import DWELL_SECONDS
+
+    def amp(t):
+        if t < 0.6:
+            return 0.0
+        return 0.5 * (1.0 + 0.8 * math.sin(2 * math.pi * 4 * t))
+
+    timeline = _run_chain(amp=amp, seconds=1.2, retune_at=0.6)
+    assert any(det for t, _o, det in timeline if 0.6 < t <= 0.6 + DWELL_SECONDS)
+
+
+def test_unmodulated_carrier_slightly_off_centre_keeps_gate_open():
+    """A silent passage (carrier only, a few Hz off-centre) is still a signal."""
+    timeline = _run_chain(amp=0.5, seconds=3.0, depth=0.0, carrier_hz=3.0)
+    after_start = [o for t, o, _d in timeline if t > 0.5]
+    assert after_start and all(after_start)
+
+
+@pytest.mark.xfail(strict=True, reason=(
+    "Known limitation: per-chunk DC removal (~27 ms mean) also removes an "
+    "unmodulated carrier sitting within a few Hz of the tuned frequency "
+    "(exactly centred, or weak). Needs offset tuning; see PR discussion."))
+@pytest.mark.parametrize("amp,carrier_hz", [(0.5, 0.0), (0.01, 3.0)])
+def test_unmodulated_carrier_at_centre_keeps_gate_open(amp, carrier_hz):
+    timeline = _run_chain(amp=amp, seconds=2.0, depth=0.0, carrier_hz=carrier_hz)
+    after_start = [o for t, o, _d in timeline if t > 0.5]
+    assert after_start and all(after_start)

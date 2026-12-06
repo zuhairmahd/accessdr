@@ -49,8 +49,8 @@ class DSPPipeline:
     was previously scattered across MainWindow.
     """
 
-    # AM squelch start-up settle (radio start / modulation change only — not
-    # retune, so the scanner's 0.3 s dwell still works).  The first IQ after
+    # AM squelch start-up settle (radio start / modulation change only — a
+    # retune ends it, so the scanner's 0.3 s dwell still works).  The first IQ after
     # a start reflects the gain/AGC settling and, over rtl_tcp, data captured
     # before the new settings landed; measured at 0.2–0.7 s, it reads as a
     # signal and opened the squelch on empty frequencies.  The squelch stays
@@ -253,7 +253,8 @@ class DSPPipeline:
             self._prev_au_or = self._audio_overruns_getter()
 
         # Rebuild demodulator if mode changed
-        if self._mode != self._demod_built_mode:
+        mode_rebuilt = self._mode != self._demod_built_mode
+        if mode_rebuilt:
             self._demod_built_mode = self._mode
             kwargs = (
                 self._wfm_kwargs if self._mode == "WFM"
@@ -288,6 +289,12 @@ class DSPPipeline:
             cnr_metric = getattr(self._demodulator, "_cnr_metric", None)
             if cnr_metric is not None:
                 cnr_metric.reset()
+            # A retune ends the start-up settle and stops it re-arming: the
+            # new frequency's level step is a signal, not front-end settling,
+            # and the scanner must see it within its 0.3 s dwell.
+            if not mode_rebuilt:
+                self._settling = False
+                self._settle_count = self._settle_max
 
         # DC offset removal
         iq = iq - np.mean(iq)

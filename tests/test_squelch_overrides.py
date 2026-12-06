@@ -159,3 +159,26 @@ def test_monitor_hold_is_not_overridden_by_sync(window):
     window._audio.squelch_enabled = False                    # monitor defeats squelch
     window._apply_squelch_override(True)
     assert window._audio.squelch_enabled is False
+
+
+@pytest.mark.parametrize("tab,expected", [(0, None), (1, False)])
+def test_tab_switch_applies_the_active_contexts_override(window, tab, expected):
+    """Switching VFO/Channels re-applies that context's squelch override."""
+    from ui.main_window import MainWindow
+    from core.operating_mode import OpMode
+    ch = types.SimpleNamespace(squelch_enabled=False)
+    window._opstate = types.SimpleNamespace(
+        mode=OpMode.MR, scene=types.SimpleNamespace(squelch_enabled=None),
+        current_channel=lambda: ch)
+    window._squelch_override = False if tab == 0 else None   # stale value
+    window._notebook = mock.MagicMock()
+    window._notebook.GetSelection.return_value = tab
+    window._sweeping = False
+    for name in ("_set_vfo_widgets_visible", "_update_context_anchor",
+                 "_persist_op_state"):
+        setattr(window, name, mock.MagicMock())
+    for name in ("_context_squelch_override", "_on_tab_changed"):
+        setattr(window, name, types.MethodType(getattr(MainWindow, name), window))
+    window._on_tab_changed(mock.MagicMock())
+    assert window._squelch_override is expected
+    assert window._audio.squelch_enabled is (expected is not False)

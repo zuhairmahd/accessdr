@@ -1310,6 +1310,8 @@ class MainWindow(wx.Frame):
         sel = self._notebook.GetSelection()
         on_vfo = sel == 0
         self._opstate.mode = OpMode.MR if not on_vfo else OpMode.VFO  # 1 == Channels
+        # The squelch override follows the active context (band / channel).
+        self._apply_squelch_override(self._context_squelch_override())
         # The spectrum (and its cursor/sweep) only make sense in VFO mode.
         if not on_vfo and self._sweeping:
             self._toggle_sweep()      # stop the sweep we're about to hide
